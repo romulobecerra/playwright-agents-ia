@@ -1,0 +1,6 @@
+testName,accountNumber,pin,expected
+Valid login,4430240770,1234,success
+Invalid login,2134941017,1452,failure
+Invalid login,7885307122,,failure
+Invalid login,,1234,failure
+

@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}\\node_modules\\@playwright\\mcp\\cli.js",
+        "--headless"
+      ]
+    },
+    "serena": {
+      "type": "stdio",
+      "command": "${userHome}/.local/bin/serena.exe",
+      "args": [
+        "start-mcp-server",
+        "--context",
+        "ide",
+        "--project",
+        "${workspaceFolder}"
+      ]
+    }
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "apiGroup": "Admin APIs",
+  "baseUrl": "http://localhost:3001",
+  "endpoints": [
+    {
+      "path": "/api/v1/manager/users",
+      "method": "POST",
+      "description": "Create a user through the admin API.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AdminUserInput" }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "User created.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminUser" }
+            }
+          }
+        },
+        "400": { "description": "Invalid user details." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Admin access required." },
+        "409": { "description": "User conflicts with an existing record." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users/{id}",
+      "method": "GET",
+      "description": "Retrieve a user by ID through the admin API.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User details.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminUser" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Admin access required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users/{id}",
+      "method": "PATCH",
+      "description": "Partially update a user through the admin API.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AdminUserInput" }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "User updated.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminUser" }
+            }
+          }
+        },
+        "400": { "description": "Invalid user details." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Admin access required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users/{id}/block",
+      "method": "PATCH",
+      "description": "Block a user account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User blocked.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminUser" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Admin access required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users/{id}/unblock",
+      "method": "PATCH",
+      "description": "Unblock a user account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User unblocked.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminUser" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Admin access required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users/{id}/deactivate",
+      "method": "PATCH",
+      "description": "Deactivate a user account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User deactivated.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminUser" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Admin access required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users/{id}",
+      "method": "DELETE",
+      "description": "Delete a user through the admin API.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": { "description": "User deleted." },
+        "204": { "description": "User deleted with no response body." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Admin access required." },
+        "404": { "description": "User not found." }
+      }
+    }
+  ],
+  "components": {
+    "schemas": {
+      "AdminUserInput": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Admin user request fields are unspecified in routes.ts."
+      },
+      "AdminUser": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Admin user response fields are unspecified in routes.ts."
+      }
+    }
+  },
+  "schemaNote": "Endpoint paths and HTTP methods are taken from api/endpoints/routes.ts. Request and response properties and actual status codes are not defined there; object schemas are intentionally open and response statuses are representative rather than guaranteed."
+}

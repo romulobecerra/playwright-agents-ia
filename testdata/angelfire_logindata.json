@@ -1,0 +1,32 @@
+[
+  {
+    "testName": "Valid login",
+    "accountNumber": "5660550485",
+    "pin": "1234",
+    "expected": "success"
+  },
+  {
+    "testName": "Invalid login",
+    "accountNumber": "5458137453",
+    "pin": "2345",
+    "expected": "failure"
+  },
+  {
+    "testName": "Invalid login",
+    "accountNumber": " ",
+    "pin": "1234",
+    "expected": "failure"
+  },
+  {
+    "testName": "Invalid login",
+    "accountNumber": "5660550485",
+    "pin": " ",
+    "expected": "failure"
+  },
+  {
+    "testName": "Invalid login",
+    "accountNumber": " ",
+    "pin": " ",
+    "expected": "failure"
+  }
+]

@@ -1,0 +1,156 @@
+{
+  "apiGroup": "Public APIs",
+  "baseUrl": "http://localhost:3001",
+  "endpoints": [
+    {
+      "path": "/api/v1/register",
+      "method": "POST",
+      "description": "Register a new user account.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["username", "password", "email"],
+              "properties": {
+                "username": { "type": "string", "minLength": 3, "maxLength": 32 },
+                "password": { "type": "string", "minLength": 8 },
+                "email": { "type": "string", "format": "email" },
+                "first_name": { "type": "string" },
+                "last_name": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "User created.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "username": { "type": "string" },
+                  "email": { "type": "string" },
+                  "created_at": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        },
+        "400": { "description": "Validation error or duplicate user." },
+        "409": { "description": "Username or email already exists." }
+      }
+    },
+    {
+      "path": "/api/v1/login",
+      "method": "POST",
+      "description": "Authenticate user and return JWT token.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["username", "password"],
+              "properties": {
+                "username": { "type": "string" },
+                "password": { "type": "string", "format": "password" }
+              }
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Authenticated.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "access_token": { "type": "string" },
+                  "token_type": { "type": "string", "enum": ["Bearer"] },
+                  "expires_in": { "type": "integer" },
+                  "refresh_token": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "401": { "description": "Invalid credentials." }
+      }
+    },
+    {
+      "path": "/api/v1/currency_rates",
+      "method": "GET",
+      "description": "Get current exchange rates for supported currencies.",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "base",
+          "required": false,
+          "schema": { "type": "string", "default": "USD" }
+        },
+        {
+          "in": "query",
+          "name": "symbols",
+          "required": false,
+          "schema": { "type": "string", "description": "Comma-separated currency codes." }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Currency rates.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "base": { "type": "string" },
+                  "rates": {
+                    "type": "object",
+                    "additionalProperties": { "type": "number" }
+                  },
+                  "updated_at": { "type": "string", "format": "date-time" }
+                }
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." }
+      }
+    },
+    {
+      "path": "/api/v1/services",
+      "method": "GET",
+      "description": "List available bill payment services.",
+      "responses": {
+        "200": {
+          "description": "List of services.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "name": { "type": "string" },
+                    "category": { "type": "string" },
+                    "fee": { "type": "number" },
+                    "enabled": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." }
+      }
+    }
+  ]
+}

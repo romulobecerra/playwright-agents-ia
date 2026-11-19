@@ -1,0 +1,964 @@
+{
+  "apiGroup": "Client APIs",
+  "baseUrl": "http://localhost:3001",
+  "endpoints": [
+    {
+      "path": "/api/v1/logout",
+      "method": "POST",
+      "description": "Log out the authenticated client.",
+      "responses": {
+        "200": { "description": "Logout completed." },
+        "401": { "description": "Authentication required." }
+      }
+    },
+    {
+      "path": "/api/v1/practice/params",
+      "method": "GET",
+      "description": "Retrieve practice or environment parameters.",
+      "responses": {
+        "200": {
+          "description": "Practice parameters.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "/api/v1/accounts",
+      "method": "GET",
+      "description": "List accounts available to the authenticated client.",
+      "responses": {
+        "200": {
+          "description": "Account list.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts",
+      "method": "POST",
+      "description": "Create an account for the authenticated client.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Account created.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "400": { "description": "Invalid account details." },
+        "401": { "description": "Authentication required." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{id}",
+      "method": "GET",
+      "description": "Retrieve an account by ID.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Account details.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{id}/balance",
+      "method": "GET",
+      "description": "Retrieve the balance of an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Account balance.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{id}/summary",
+      "method": "GET",
+      "description": "Retrieve an account summary.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Account summary.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{id}/deposit",
+      "method": "POST",
+      "description": "Deposit funds into an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Deposit processed." },
+        "400": { "description": "Invalid deposit details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{id}/withdraw",
+      "method": "POST",
+      "description": "Withdraw funds from an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Withdrawal processed." },
+        "400": { "description": "Invalid withdrawal details or insufficient funds." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{id}/transfer",
+      "method": "POST",
+      "description": "Transfer funds from an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Transfer processed." },
+        "400": { "description": "Invalid transfer details or insufficient funds." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{id}/pay_service",
+      "method": "POST",
+      "description": "Pay a service bill from an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Service payment processed." },
+        "400": { "description": "Invalid payment details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account or service not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{account_id}/transactions",
+      "method": "GET",
+      "description": "List transactions for an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Transaction list.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{account_id}/transactions",
+      "method": "POST",
+      "description": "Create a transaction for an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "201": { "description": "Transaction created." },
+        "400": { "description": "Invalid transaction details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{account_id}/loans",
+      "method": "GET",
+      "description": "List loans associated with an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Loan list.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{account_id}/loans",
+      "method": "POST",
+      "description": "Apply for a loan on an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "201": { "description": "Loan application created." },
+        "400": { "description": "Invalid loan details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{account_id}/loans/{id}",
+      "method": "GET",
+      "description": "Retrieve a loan by ID.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Loan details.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Loan not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{account_id}/loans/{id}/pay",
+      "method": "POST",
+      "description": "Make a payment toward a loan.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Loan payment processed." },
+        "400": { "description": "Invalid payment details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Loan not found." }
+      }
+    },
+    {
+      "path": "/api/v1/accounts/{account_id}/loans/{id}/installments",
+      "method": "GET",
+      "description": "List installments for a loan.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Installment list.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Loan not found." }
+      }
+    },
+    {
+      "path": "/api/v1/recipients",
+      "method": "GET",
+      "description": "List saved recipients.",
+      "responses": {
+        "200": {
+          "description": "Recipient list.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." }
+      }
+    },
+    {
+      "path": "/api/v1/recipients",
+      "method": "POST",
+      "description": "Add a recipient.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "201": { "description": "Recipient created." },
+        "400": { "description": "Invalid recipient details." },
+        "401": { "description": "Authentication required." }
+      }
+    },
+    {
+      "path": "/api/v1/recipients/{id}",
+      "method": "DELETE",
+      "description": "Delete a saved recipient.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": { "description": "Recipient deleted." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "Recipient not found." }
+      }
+    },
+    {
+      "path": "/api/v1/recipients/search",
+      "method": "GET",
+      "description": "Search recipients.",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "query",
+          "required": false,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Matching recipients.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." }
+      }
+    },
+    {
+      "path": "/api/v1/services/{id}",
+      "method": "GET",
+      "description": "Retrieve a service by ID.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Service details.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "404": { "description": "Service not found." }
+      }
+    },
+    {
+      "path": "/api/v1/atm/accounts/{id}/deposit",
+      "method": "POST",
+      "description": "Deposit funds into an account through an ATM.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "ATM deposit processed." },
+        "400": { "description": "Invalid deposit details." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/atm/accounts/{id}/withdraw",
+      "method": "POST",
+      "description": "Withdraw funds from an account through an ATM.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "ATM withdrawal processed." },
+        "400": { "description": "Invalid withdrawal details or insufficient funds." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/atm/accounts/{id}/balance",
+      "method": "GET",
+      "description": "Retrieve an account balance through the ATM API.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Account balance.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/atm/accounts/{id}/statement",
+      "method": "GET",
+      "description": "Retrieve an account statement through the ATM API.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Account statement.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}",
+      "method": "PUT",
+      "description": "Replace or update user information.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "User information updated." },
+        "400": { "description": "Invalid user information." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}",
+      "method": "PATCH",
+      "description": "Partially update user information.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "User information updated." },
+        "400": { "description": "Invalid user information." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}/basic_auth_password",
+      "method": "PUT",
+      "description": "Update the user's basic authentication password.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Password updated." },
+        "400": { "description": "Invalid password details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}/profile",
+      "method": "GET",
+      "description": "Retrieve a user's profile.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User profile.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}/address",
+      "method": "GET",
+      "description": "Retrieve a user's address.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User address.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "additionalProperties": true }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}/address",
+      "method": "PUT",
+      "description": "Create or update a user's address.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "200": { "description": "Address updated." },
+        "400": { "description": "Invalid address details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{user_id}/api_keys",
+      "method": "GET",
+      "description": "List API keys belonging to a user.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "API key list.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{user_id}/api_keys",
+      "method": "POST",
+      "description": "Create an API key for a user.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "201": { "description": "API key created." },
+        "400": { "description": "Invalid API key details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{user_id}/api_keys/{id}",
+      "method": "DELETE",
+      "description": "Delete an API key.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": { "description": "API key deleted." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "API key not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}/files",
+      "method": "GET",
+      "description": "List files associated with a user.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User file list.",
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}/files",
+      "method": "POST",
+      "description": "Upload a file for a user. The precise upload content type is not specified in routes.ts.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": { "type": "object", "additionalProperties": true }
+          }
+        }
+      },
+      "responses": {
+        "201": { "description": "File uploaded." },
+        "400": { "description": "Invalid file or upload details." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/users/{id}/files/{file_id}",
+      "method": "DELETE",
+      "description": "Delete a file associated with a user.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "file_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": { "description": "File deleted." },
+        "401": { "description": "Authentication required." },
+        "404": { "description": "File not found." }
+      }
+    }
+  ],
+  "schemaNote": "Endpoint paths and HTTP methods are taken from api/endpoints/routes.ts. Request and response object properties are left open because that file does not define payload contracts."
+}

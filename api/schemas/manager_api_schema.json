@@ -1,0 +1,567 @@
+{
+  "apiGroup": "Manager APIs",
+  "baseUrl": "http://localhost:3001",
+  "endpoints": [
+    {
+      "path": "/api/v1/contacts",
+      "method": "GET",
+      "description": "List manager contacts.",
+      "responses": {
+        "200": {
+          "description": "Contact list.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Contact" }
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/contacts",
+      "method": "POST",
+      "description": "Create a manager contact.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ContactInput" }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Contact created.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Contact" }
+            }
+          }
+        },
+        "400": { "description": "Invalid contact details." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/contacts/{id}",
+      "method": "GET",
+      "description": "Retrieve a contact by ID.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Contact details.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Contact" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Contact not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/reports/overview",
+      "method": "GET",
+      "description": "Retrieve the manager reports overview.",
+      "responses": {
+        "200": {
+          "description": "Overview report.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Report" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/reports/loans",
+      "method": "GET",
+      "description": "Retrieve the manager loans report.",
+      "responses": {
+        "200": {
+          "description": "Loans report.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Report" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/reports/accounts_activity",
+      "method": "GET",
+      "description": "Retrieve the manager accounts activity report.",
+      "responses": {
+        "200": {
+          "description": "Accounts activity report.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Report" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/logins",
+      "method": "GET",
+      "description": "List login records.",
+      "responses": {
+        "200": {
+          "description": "Login records.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/LoginRecord" }
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/logins/download",
+      "method": "GET",
+      "description": "Download login records. The response format is not specified in routes.ts.",
+      "responses": {
+        "200": {
+          "description": "Login records download.",
+          "content": {
+            "application/octet-stream": {
+              "schema": { "type": "string", "format": "binary" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users",
+      "method": "GET",
+      "description": "List users for manager access.",
+      "responses": {
+        "200": {
+          "description": "User list.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/User" }
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/users/{id}",
+      "method": "GET",
+      "description": "Retrieve a user by ID for manager access.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "User details.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/User" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "User not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/loans/{id}/cancel",
+      "method": "POST",
+      "description": "Cancel a loan.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Loan cancelled.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Loan" }
+            }
+          }
+        },
+        "400": { "description": "Loan cannot be cancelled." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Loan not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/accounts/{account_id}/loans/preview",
+      "method": "POST",
+      "description": "Preview loan terms for an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LoanInput" }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Loan preview.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Loan" }
+            }
+          }
+        },
+        "400": { "description": "Invalid loan details." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/accounts/{account_id}/loans",
+      "method": "POST",
+      "description": "Create a loan for an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LoanInput" }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Loan created.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Loan" }
+            }
+          }
+        },
+        "400": { "description": "Invalid loan details." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/accounts/{account_id}/summary",
+      "method": "GET",
+      "description": "Retrieve an account summary for manager access.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Account summary.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Report" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Account not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/accounts/{account_id}/loans/{loan_id}/installments",
+      "method": "GET",
+      "description": "List installments for a loan.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "loan_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Loan installments.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Installment" }
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Loan not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/accounts/{account_id}/loans/{loan_id}/installments/summary",
+      "method": "GET",
+      "description": "Retrieve an installment summary for a loan.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "loan_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Installment summary.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Report" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Loan not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/accounts/{account_id}/loans/{loan_id}/installments/download",
+      "method": "GET",
+      "description": "Download loan installments. The response format is not specified in routes.ts.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "loan_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Installment download.",
+          "content": {
+            "application/octet-stream": {
+              "schema": { "type": "string", "format": "binary" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Loan not found." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/operations",
+      "method": "GET",
+      "description": "List manager operations.",
+      "responses": {
+        "200": {
+          "description": "Operations list.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Operation" }
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/operations/download",
+      "method": "GET",
+      "description": "Download manager operations. The response format is not specified in routes.ts.",
+      "responses": {
+        "200": {
+          "description": "Operations download.",
+          "content": {
+            "application/octet-stream": {
+              "schema": { "type": "string", "format": "binary" }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." }
+      }
+    },
+    {
+      "path": "/api/v1/manager/accounts/{account_id}/loans/{loan_id}/pay",
+      "method": "POST",
+      "description": "Make a payment toward a loan on an account.",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "account_id",
+          "required": true,
+          "schema": { "type": "string" }
+        },
+        {
+          "in": "path",
+          "name": "loan_id",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/LoanPaymentInput" }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Loan payment processed.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Loan" }
+            }
+          }
+        },
+        "400": { "description": "Invalid payment details." },
+        "401": { "description": "Authentication required." },
+        "403": { "description": "Manager access required." },
+        "404": { "description": "Account or loan not found." }
+      }
+    }
+  ],
+  "components": {
+    "schemas": {
+      "ContactInput": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Contact fields are unspecified in routes.ts."
+      },
+      "Contact": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Contact response fields are unspecified in routes.ts."
+      },
+      "LoginRecord": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Login record fields are unspecified in routes.ts."
+      },
+      "User": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "User fields are unspecified in routes.ts."
+      },
+      "LoanInput": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Loan request fields are unspecified in routes.ts."
+      },
+      "LoanPaymentInput": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Loan payment fields are unspecified in routes.ts."
+      },
+      "Loan": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Loan response fields are unspecified in routes.ts."
+      },
+      "Installment": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Installment fields are unspecified in routes.ts."
+      },
+      "Operation": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Operation fields are unspecified in routes.ts."
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "Report fields are unspecified in routes.ts."
+      }
+    }
+  },
+  "schemaNote": "Endpoint paths and HTTP methods are taken from api/endpoints/routes.ts. Request and response properties and query parameters are not defined there; object schemas are intentionally open and inferred response statuses are representative rather than guaranteed."
+}
