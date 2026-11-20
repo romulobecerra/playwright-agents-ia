@@ -7,7 +7,7 @@
 
 Usa estos prompts para generar o actualizar utilidades pequeñas del framework Playwright + TypeScript. Las utilidades deben corresponder al flujo real de AngelFire.
 
-## Reglas comunes
+## Reglas comunes #
 
 - Crear cada archivo solicitado dentro de `utils/` con TypeScript.
 - Reutilizar dependencias ya presentes en `package.json`; no instalar paquetes nuevos.

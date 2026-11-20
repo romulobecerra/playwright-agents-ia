@@ -5,6 +5,7 @@
 **URL pública:** `http://localhost:3001/angelfire/`  
 **Panel autenticado:** `http://localhost:3001/angelfire/dashboard.html`
 
+
 Usa estos escenarios como catálogo para crear pruebas web con Playwright y TypeScript. Implementa únicamente los escenarios solicitados, siguiendo la estructura del proyecto y reutilizando sus utilidades existentes. Los selectores accesibles y el comportamiento real de la aplicación tienen prioridad sobre nombres o mensajes supuestos.
 
 Implementa estos escenarios siguiendo convenciones del framework definidos en playwright-mcp-context.md
