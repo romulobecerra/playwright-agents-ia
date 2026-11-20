@@ -9,14 +9,19 @@ Usa este documento para generar pruebas de API con Playwright y TypeScript enfoc
 
 ## Contexto de autenticación
 
-Estas cuentas de la instancia local fueron proporcionadas y comprobadas:
+Las credenciales de prueba de la instancia local se leen desde `.env`:
 
-| Rol observado | Número de cuenta | PIN |
+| Rol | Variable de cuenta | Variable de PIN |
 |---|---|---|
-| customer | `5660550485` | `1234` |
-| admin | `9000000001` | `1234` |
+| Admin | `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` | `ANGELFIRE_ADMIN_PIN` |
+| Cashier | `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` | `ANGELFIRE_CASHIER_PIN` |
+| Customer-service | `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` | `ANGELFIRE_CUSTOMER_SERVICE_PIN` |
+| Client | `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` | `ANGELFIRE_CLIENT_PIN` |
 
 - El login de AngelFire usa número de cuenta y PIN.
+- Lee las credenciales de variables de entorno; nunca copies sus valores a los prompts, pruebas, títulos, logs ni reportes.
+- `.env` es local y debe permanecer ignorado por Git.
+- No asumas que los nombres de rol indicados coinciden exactamente con el texto de la respuesta; valida el rol observado.
 - `POST_LOGIN` (`/api/v1/login`) devolvió HTTP `200` al iniciar sesión desde la UI. La respuesta observada contiene `message`, `token`, `user` y `account`; el usuario incluye `role` y la cuenta `account_number`. Valida esos campos sin imprimir ni adjuntar el token ni el PIN a logs, errores, traces o reportes.
 - `routes.ts` documenta paths, pero no define payloads, autenticación, permisos, códigos de estado ni esquemas completos. No conviertas los ejemplos de este documento ni los schemas existentes en contratos garantizados si no se verifican.
 - Los identificadores de ruta `:id`, `:account_id`, `:loan_id`, `:user_id` y `:file_id` son parámetros de ruta; resuélvelos con datos del API. No asumas que `account_number` es el ID interno de la cuenta.

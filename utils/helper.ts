@@ -1,14 +1,17 @@
 import dotenv from 'dotenv';
 
 export class Helper {
-  static getLoginDetails(role: 'customer' | 'admin' | 'cashier' | 'manager'): {
+  static getLoginDetails(
+    role: 'admin' | 'cashier' | 'customer-service' | 'client',
+  ): {
     accountNumber: string;
     pin: string;
   } {
     dotenv.config();
 
-    const accountVariable = `ANGELFIRE_${role.toUpperCase()}_ACCOUNT_NUMBER`;
-    const pinVariable = `ANGELFIRE_${role.toUpperCase()}_PIN`;
+    const roleName = role.toUpperCase().replace(/-/g, '_');
+    const accountVariable = `ANGELFIRE_${roleName}_ACCOUNT_NUMBER`;
+    const pinVariable = `ANGELFIRE_${roleName}_PIN`;
 
     const accountNumber = process.env[accountVariable];
     const pin = process.env[pinVariable];

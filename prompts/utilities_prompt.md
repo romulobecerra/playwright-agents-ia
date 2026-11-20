@@ -14,7 +14,9 @@ Usa estos prompts para generar o actualizar utilidades pequeñas del framework P
 - Mantener los métodos y estructuras indicados para el archivo solicitado. No agregar funcionalidades ajenas.
 - No guardar PINs, tokens, contraseñas ni otros secretos en el código fuente, prompts, títulos de tests o logs.
 - Leer las credenciales de prueba desde variables de entorno; no asumir que un número de cuenta generado aleatoriamente existe o es válido.
-- Cuentas locales conocidas: `customer` (`5660550485`), `admin` (`9000000001`), `cashier` (`2100470400`) y `manager` (`9079748629`). Los PINs son credenciales sensibles y deben configurarse fuera del código.
+- Usa las cuentas de prueba locales configuradas en `.env`; no escribas números de cuenta ni PINs literales en prompts, código, títulos, logs o reportes.
+- Roles locales: `admin`, `cashier`, `customer-service` y `client`.
+- No asumas que las cuentas existen en otro entorno ni imprimas sus valores.
 - Los payloads, campos, métodos HTTP, status y permisos que no estén confirmados en la aplicación o API no deben inventarse.
 - No crear archivos distintos a los solicitados. Si se solicita un archivo, devolver su código completo.
 
@@ -26,25 +28,25 @@ Usa estos prompts para generar o actualizar utilidades pequeñas del framework P
 
 Crear o actualizar `utils/helper.ts`. Exportar una clase `Helper` con exactamente estos métodos estáticos:
 
-### 1.1 `getLoginDetails(role: 'customer' | 'admin' | 'cashier' | 'manager')`
+### 1.1 `getLoginDetails(role: 'admin' | 'cashier' | 'customer-service' | 'client')`
 
 - Cargar las variables de entorno con la dependencia existente `dotenv`.
-- Para `customer`, leer:
-  - `ANGELFIRE_CUSTOMER_ACCOUNT_NUMBER`
-  - `ANGELFIRE_CUSTOMER_PIN`
 - Para `admin`, leer:
   - `ANGELFIRE_ADMIN_ACCOUNT_NUMBER`
   - `ANGELFIRE_ADMIN_PIN`
 - Para `cashier`, leer:
   - `ANGELFIRE_CASHIER_ACCOUNT_NUMBER`
   - `ANGELFIRE_CASHIER_PIN`
-- Para `manager`, leer:
-  - `ANGELFIRE_MANAGER_ACCOUNT_NUMBER`
-  - `ANGELFIRE_MANAGER_PIN`
+- Para `customer-service`, leer:
+  - `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER`
+  - `ANGELFIRE_CUSTOMER_SERVICE_PIN`
+- Para `client`, leer:
+  - `ANGELFIRE_CLIENT_ACCOUNT_NUMBER`
+  - `ANGELFIRE_CLIENT_PIN`
 - Devolver `{ accountNumber, pin }` con los valores leídos.
 - Si falta una variable requerida, lanzar un error que identifique el nombre de la variable ausente, pero nunca su valor.
 - No usar credenciales hardcodeadas ni mostrar credenciales en logs.
-- Configura `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` con `2100470400` y `ANGELFIRE_MANAGER_ACCOUNT_NUMBER` con `9079748629`. Configura los PINs válidos por separado fuera del repositorio.
+- Lee los valores de `.env`; no los fijes en el código ni en los prompts.
 
 ### 1.2 `replaceRouteParams(route: string, params?: Record<string, string | number>): string`
 
