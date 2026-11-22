@@ -245,12 +245,23 @@ Cada fila debe tener:
 
 **Resultado esperado:** la gestión disponible respeta el rol; los cambios se limitan a datos descartables.
 
-## 18. Administración de usuarios (solo entorno aislado)
+## 18. Ciclo de vida de usuario Customer (solo entorno aislado)
+
+Ejecutar este escenario únicamente en un entorno desechable/restaurable con autorización para crear y eliminar usuarios. En un entorno compartido, omitirlo sin realizar cambios.
+
+Antes de ejecutar la prueba, configurar `ANGELFIRE_TEST_ENV_ISOLATED=true` y `ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED=true` únicamente para el entorno aislado autorizado. Sin ambas variables, la prueba debe omitirse.
 
 1. Iniciar sesión como Admin usando `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` y `ANGELFIRE_ADMIN_PIN`.
-2. Verificar si la UI ofrece lista o detalle de usuarios y registrar los controles realmente disponibles.
-3. No asumir IDs ni estados de usuarios fijos.
-4. No crear, bloquear, desbloquear, desactivar ni eliminar usuarios en entornos compartidos.
-5. Ejecutar acciones mutantes solo en entorno aislado, con usuarios de prueba creados para el caso y limpieza autorizada.
+2. Inspeccionar la UI y confirmar que ofrece la creación de usuarios y un rol de cliente (`Customer` o el equivalente que la UI realmente presente). No asumir nombres de controles ni permisos.
+3. Si la UI no permite crear ese tipo de usuario, detener el escenario sin intentar otra vía.
+4. Generar datos sintéticos únicos y un PIN de prueba. Crear un único usuario y conservar su número de cuenta y PIN solo en memoria para esta ejecución.
+5. Verificar en la UI que el usuario creado aparece con el rol de cliente observado.
+6. Cerrar la sesión Admin mediante el control real de la UI y verificar que la sesión terminó.
+7. Iniciar sesión con el número de cuenta y PIN recién creados. Verificar que abre el panel y muestra el rol de cliente observado.
+8. Cerrar la sesión del usuario mediante el control real de la UI y verificar que ya no puede acceder al panel autenticado.
+9. Iniciar sesión nuevamente como Admin. Buscar el usuario por el número de cuenta generado y verificar que es el registro creado por este caso.
+10. Eliminar únicamente ese usuario con la función real de la UI y verificar que la aplicación confirma la eliminación o que el registro ya no aparece.
+11. Si falla cualquier paso después de crear el usuario, intentar eliminar en la limpieza final únicamente ese mismo registro. No eliminar usuarios si su identidad no coincide exactamente.
+12. No incluir nombres, números de cuenta ni PIN en logs, títulos, capturas ni reportes.
 
-**Resultado esperado:** las vistas administrativas se comprueban sin alterar usuarios compartidos.
+**Resultado esperado:** el usuario Customer de prueba puede iniciar y cerrar sesión; Admin elimina el mismo usuario al final, incluso durante la limpieza tras un fallo, sin alterar otros registros.

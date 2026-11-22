@@ -7,6 +7,7 @@ node_modules/
 /playwright/.cache/
 /playwright/.auth/
 /custom-report/
+/allure-results/
 .playwright-mcp/
 .env
 .serena/project.local.yml
