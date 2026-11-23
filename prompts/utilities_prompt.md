@@ -1,171 +1,171 @@
 # AngelFire Utilities — Prompts
 
-**Carpeta destino:** `utils/`  
-**Sistema:** AngelFire, demo de banca digital  
-**Base URL:** `http://localhost:3001`  
-**Rutas API:** `api/endpoints/routes.ts`
+**Destination folder:** `utils/`<br>
+**System:** AngelFire, a digital banking demo<br>
+**Base URL:** `http://localhost:3001`<br>
+**API routes:** `api/endpoints/routes.ts`
 
-Usa estos prompts para generar o actualizar utilidades pequeñas del framework Playwright + TypeScript. Las utilidades deben corresponder al flujo real de AngelFire.
+Use these prompts to generate or update small utilities for the Playwright + TypeScript framework. Utilities must correspond to AngelFire's actual workflows.
 
-## Reglas comunes #
+## Common rules
 
-- Crear cada archivo solicitado dentro de `utils/` con TypeScript.
-- Reutilizar dependencias ya presentes en `package.json`; no instalar paquetes nuevos.
-- Mantener los métodos y estructuras indicados para el archivo solicitado. No agregar funcionalidades ajenas.
-- No guardar PINs, tokens, contraseñas ni otros secretos en el código fuente, prompts, títulos de tests o logs.
-- Leer las credenciales de prueba desde variables de entorno; no asumir que un número de cuenta generado aleatoriamente existe o es válido.
-- Usa las cuentas de prueba locales configuradas en `.env`; no escribas números de cuenta ni PINs literales en prompts, código, títulos, logs o reportes.
-- Roles locales: `admin`, `cashier`, `customer-service` y `client`.
-- No asumas que las cuentas existen en otro entorno ni imprimas sus valores.
-- Los payloads, campos, métodos HTTP, status y permisos que no estén confirmados en la aplicación o API no deben inventarse.
-- No crear archivos distintos a los solicitados. Si se solicita un archivo, devolver su código completo.
+- Create each requested TypeScript file under `utils/`.
+- Reuse dependencies already present in `package.json`; do not install new packages.
+- Keep the methods and structures specified for the requested file. Do not add unrelated functionality.
+- Do not store PINs, tokens, passwords, or other secrets in source code, prompts, test titles, or logs.
+- Read test credentials from environment variables; do not assume a randomly generated account number exists or is valid.
+- Use local test accounts configured in `.env`; do not write literal account numbers or PINs in prompts, source code, titles, logs, or reports.
+- Local roles: `admin`, `cashier`, `customer-service`, and `client`.
+- Do not assume accounts exist in another environment or print their values.
+- Do not invent payloads, fields, HTTP methods, statuses, or permissions that have not been confirmed in the application or API.
+- Do not create files other than those requested. If a file is requested, return its complete source code.
 
 ---
 
-# 1. Crear `helper.ts`
+# 1. Create `helper.ts`
 
 ## Prompt
 
-Crear o actualizar `utils/helper.ts`. Exportar una clase `Helper` con exactamente estos métodos estáticos:
+Create or update `utils/helper.ts`. Export a `Helper` class with exactly these static methods:
 
 ### 1.1 `getLoginDetails(role: 'admin' | 'cashier' | 'customer-service' | 'client')`
 
-- Cargar las variables de entorno con la dependencia existente `dotenv`.
-- Para `admin`, leer:
+- Load environment variables using the existing `dotenv` dependency.
+- For `admin`, read:
   - `ANGELFIRE_ADMIN_ACCOUNT_NUMBER`
   - `ANGELFIRE_ADMIN_PIN`
-- Para `cashier`, leer:
+- For `cashier`, read:
   - `ANGELFIRE_CASHIER_ACCOUNT_NUMBER`
   - `ANGELFIRE_CASHIER_PIN`
-- Para `customer-service`, leer:
+- For `customer-service`, read:
   - `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER`
   - `ANGELFIRE_CUSTOMER_SERVICE_PIN`
-- Para `client`, leer:
+- For `client`, read:
   - `ANGELFIRE_CLIENT_ACCOUNT_NUMBER`
   - `ANGELFIRE_CLIENT_PIN`
-- Devolver `{ accountNumber, pin }` con los valores leídos.
-- Si falta una variable requerida, lanzar un error que identifique el nombre de la variable ausente, pero nunca su valor.
-- No usar credenciales hardcodeadas ni mostrar credenciales en logs.
-- Lee los valores de `.env`; no los fijes en el código ni en los prompts.
+- Return `{ accountNumber, pin }` with the values read.
+- If a required variable is missing, throw an error identifying the missing variable's name, but never its value.
+- Do not hardcode credentials or display them in logs.
+- Read values from `.env`; do not hardcode them in source code or prompts.
 
 ### 1.2 `replaceRouteParams(route: string, params?: Record<string, string | number>): string`
 
-- Sustituir en una ruta de `Routes` los parámetros con nombre, por ejemplo `:account_id`, por el valor correspondiente de `params`.
-- Codificar cada valor con `encodeURIComponent`.
-- Mantener intactas las rutas que no tienen parámetros.
-- Si falta un parámetro de ruta requerido, lanzar un error claro que mencione el nombre del parámetro.
-- No agregar el host; la función devuelve solo el path, por ejemplo `/api/v1/accounts/95`.
-- No importar ni duplicar el objeto `Routes`; el llamador proporciona la constante de ruta.
+- Replace named parameters in a `Routes` path, such as `:account_id`, with the corresponding value from `params`.
+- Encode each value with `encodeURIComponent`.
+- Leave routes without parameters unchanged.
+- If a required route parameter is missing, throw a clear error that names the parameter.
+- Do not add the host; the function returns only the path, for example `/api/v1/accounts/95`.
+- Do not import or duplicate the `Routes` object; the caller provides the route constant.
 
-## Resultado esperado
+## Expected result
 
-`utils/helper.ts` exporta `Helper` con un lector seguro de credenciales por rol y un reemplazador de parámetros para los paths definidos en `api/endpoints/routes.ts`. No debe incluir funciones de comercio, precios de productos ni credenciales fijas.
+`utils/helper.ts` exports `Helper` with a safe role-based credential reader and a route-parameter replacer for paths defined in `api/endpoints/routes.ts`. It must not include commerce functions, product prices, or fixed credentials.
 
 ---
 
-# 2. Crear `dataGenerator.ts`
+# 2. Create `dataGenerator.ts`
 
 ## Prompt
 
-Crear o actualizar `utils/dataGenerator.ts` usando la dependencia instalada `@faker-js/faker`, importada desde `@faker-js/faker`. Exportar una clase `RandomDataUtil`.
+Create or update `utils/dataGenerator.ts` using the installed `@faker-js/faker` dependency, imported from `@faker-js/faker`. Export a `RandomDataUtil` class.
 
-Implementar exactamente estos métodos estáticos para generar datos de prueba no sensibles:
+Implement exactly these static methods to generate non-sensitive test data:
 
-### Datos personales para registro
+### Personal registration data
 
 - `getFirstName(): string`
 - `getLastName(): string`
 - `getFullName(): string`
-- `getEmail(): string` — debe generar una dirección única para evitar colisiones entre registros.
-- `getPhoneNumber(): string` — generar un teléfono de prueba compatible con el formato telefónico mostrado en AngelFire, sin afirmar que el número pertenece a una persona real.
-- `getDateOfBirth(): string` — devolver `YYYY-MM-DD` para un adulto.
+- `getEmail(): string` — generate a unique address to avoid collisions between records.
+- `getPhoneNumber(): string` — generate test data compatible with the phone format shown in AngelFire, without claiming the number belongs to a real person.
+- `getDateOfBirth(): string` — return `YYYY-MM-DD` for an adult.
 
-### Datos de importe y PIN para formularios de prueba
+### Amount and PIN data for test forms
 
-- `getAmount(min?: number, max?: number): number` — valor positivo en el rango solicitado, con dos decimales.
-- `getPin(): string` — PIN aleatorio de cuatro dígitos para un registro de prueba.
-- `getIncorrectPin(validPin: string): string` — PIN de cuatro dígitos distinto de `validPin` para un escenario negativo.
+- `getAmount(min?: number, max?: number): number` — a positive value in the requested range, with two decimal places.
+- `getPin(): string` — a random four-digit PIN for a test registration.
+- `getIncorrectPin(validPin: string): string` — a four-digit PIN different from `validPin` for a negative scenario.
 
-### Datos de formulario de registro
+### Registration form data
 
-- `generateRegistrationFormData()` debe devolver valores de prueba para los campos observados en el paso de datos personales del registro: `first_name`, `last_name`, `email`, `phone`, `date_of_birth` y `pin`.
-- El email debe ser único.
-- El PIN de registro debe tener cuatro dígitos. Generarlo no implica que la cuenta ya exista ni que pueda iniciar sesión.
-- No inventar campos de dirección ni propiedades de payload de API que no se hayan confirmado en el formulario/handler de registro.
+- `generateRegistrationFormData()` must return test values for the fields observed in the registration personal-details step: `first_name`, `last_name`, `email`, `phone`, `date_of_birth`, and `pin`.
+- The email must be unique.
+- The registration PIN must contain four digits. Generating it does not mean the account already exists or can sign in.
+- Do not invent address fields or API payload properties that have not been confirmed in the registration form/handler.
 
-Usar los métodos internos de `RandomDataUtil` para evitar duplicar lógica. `getIncorrectPin()` debe devolver un valor distinto del PIN recibido. No generar números de cuenta válidos, tokens, contraseñas reales, saldos ni datos de tarjetas. Para un login exitoso, usar únicamente las cuentas de prueba configuradas externamente.
+Use `RandomDataUtil`'s internal methods to avoid duplicating logic. `getIncorrectPin()` must return a value different from the supplied PIN. Do not generate valid account numbers, tokens, real passwords, balances, or card data. For successful sign-in, use only externally configured test accounts.
 
-## Resultado esperado
+## Expected result
 
-`utils/dataGenerator.ts` genera datos de persona y formulario propios de AngelFire, sin payloads de otros dominios ni secretos fijos.
+`utils/dataGenerator.ts` generates AngelFire-specific person and form data without payloads from other domains or fixed secrets.
 
 ---
 
-# 3. Crear `dbClient.ts`
+# 3. Create `dbClient.ts`
 
 ## Prompt
 
-Crear `utils/dbClient.ts` usando `mysql2` y `dotenv`, ya presentes en el proyecto.
+Create `utils/dbClient.ts` using `mysql2` and `dotenv`, which are already present in the project.
 
-Exportar una única función asíncrona:
+Export one asynchronous function:
 
 `executeQuery(sql: string, params?: unknown[])`
 
-La función debe:
+The function must:
 
-1. Cargar la configuración de entorno con `dotenv`.
-2. Leer `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME`.
-3. Convertir `DB_PORT` a número si está definido.
-4. Crear una conexión MySQL con `mysql2/promise`.
-5. Ejecutar SQL parametrizado con `connection.execute(sql, params)`.
-6. Cerrar la conexión antes de finalizar la llamada, incluso si la consulta falla.
-7. Devolver el resultado de la consulta.
+1. Load environment configuration with `dotenv`.
+2. Read `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`.
+3. Convert `DB_PORT` to a number if it is defined.
+4. Create a MySQL connection with `mysql2/promise`.
+5. Execute parameterized SQL with `connection.execute(sql, params)`.
+6. Close the connection before the call completes, even if the query fails.
+7. Return the query result.
 
-Usar una conexión por llamada. No crear pools, transacciones, reintentos, consultas de negocio, migraciones ni credenciales por defecto. No registrar SQL con parámetros sensibles ni capturar errores para ocultarlos.
+Use one connection per call. Do not create pools, transactions, retries, business queries, migrations, or default credentials. Do not log SQL with sensitive parameters or catch errors to hide them.
 
-## Resultado esperado
+## Expected result
 
-`utils/dbClient.ts` exporta `executeQuery()` para consultas parametrizadas contra la base de datos configurada externamente.
+`utils/dbClient.ts` exports `executeQuery()` for parameterized queries against the externally configured database.
 
 ---
 
-# 4. Crear `DataReader.ts`
+# 4. Create `DataReader.ts`
 
 ## Prompt
 
-Crear `utils/DataReader.ts` usando `fs`, `csv-parse/sync` y `xlsx`, disponibles en el proyecto. Exportar una clase `DataProvider` con exactamente tres métodos estáticos:
+Create `utils/DataReader.ts` using `fs`, `csv-parse/sync`, and `xlsx`, which are available in the project. Export a `DataProvider` class with exactly three static methods:
 
 ### 4.1 `readJson(filePath: string)`
 
-- Leer el archivo en UTF-8.
-- Parsearlo con `JSON.parse()` y devolver el resultado.
+- Read the file as UTF-8.
+- Parse it with `JSON.parse()` and return the result.
 
 ### 4.2 `readCsv(filePath: string)`
 
-- Leer el archivo CSV.
-- Parsearlo con `parse()` de `csv-parse/sync`, usando `columns: true` y `skip_empty_lines: true`.
-- Devolver filas como objetos. Para login data-driven, conservar los nombres `testName`, `accountNumber`, `pin`, `expected` y los valores vacíos tal como estén en el archivo.
+- Read the CSV file.
+- Parse it with `parse()` from `csv-parse/sync`, using `columns: true` and `skip_empty_lines: true`.
+- Return rows as objects. For data-driven sign-in, preserve the column names `testName`, `accountNumber`, `pin`, and `expected`, as well as empty values as they appear in the file.
 
 ### 4.3 `readExcel(filePath: string)`
 
-- Abrir el libro con `XLSX.readFile(filePath)` y usar la primera hoja.
-- Leer las filas con `XLSX.utils.sheet_to_json(worksheet, { header: 1 })`.
-- Usar la primera fila como encabezados y devolver las siguientes filas como objetos con esos nombres de columna, de modo que el formato de datos coincida con JSON/CSV.
-- No convertir un PIN vacío en `0`, `null` ni un valor ficticio.
+- Open the workbook with `XLSX.readFile(filePath)` and use the first worksheet.
+- Read rows with `XLSX.utils.sheet_to_json(worksheet, { header: 1 })`.
+- Use the first row as headers and return the remaining rows as objects with those column names, so the data format matches JSON/CSV.
+- Do not convert an empty PIN to `0`, `null`, or a placeholder value.
 
-No añadir otros formatos de archivo, opciones de hoja, logging ni transformaciones que alteren los datos de prueba.
+Do not add other file formats, worksheet options, logging, or transformations that change test data.
 
-## Resultado esperado
+## Expected result
 
-`utils/DataReader.ts` exporta `DataProvider` para leer JSON, CSV y Excel, conservando el esquema de datos de login de AngelFire.
+`utils/DataReader.ts` exports `DataProvider` for reading JSON, CSV, and Excel while preserving AngelFire sign-in data fields.
 
 ---
 
-## Criterios finales
+## Final criteria
 
-- Mantener exactamente los nombres de archivos, clases, funciones y métodos solicitados.
-- No incluir credenciales válidas o secretos directamente en los archivos generados.
-- Usar `Routes` como fuente de paths; `Helper.replaceRouteParams()` solo completa placeholders y no inventa endpoints.
-- No generar ni ejecutar operaciones financieras reales en utilidades.
-- Los errores de configuración requeridos deben ser explícitos y no revelar secretos.
-- Mantener TypeScript estricto y legible para el equipo de automatización.
+- Keep exactly the requested file, class, function, and method names.
+- Do not include valid credentials or secrets directly in generated files.
+- Use `Routes` as the source of paths; `Helper.replaceRouteParams()` only fills placeholders and does not invent endpoints.
+- Do not generate or run real financial operations in utilities.
+- Required configuration errors must be explicit and must not reveal secrets.
+- Keep the TypeScript strict and readable for the automation team.

@@ -1,57 +1,57 @@
 # AngelFire API Test Prompts
 
-**Sistema:** AngelFire, demo de banca digital  
-**Base URL:** `http://localhost:3001`  
-**Fuente de rutas y métodos:** `api/endpoints/routes.ts`  
-**Ubicación sugerida de pruebas:** `tests/api/`
+**System:** AngelFire, a digital banking demo<br>
+**Base URL:** `http://localhost:3001`<br>
+**Route source:** `api/endpoints/routes.ts`<br>
+**Suggested test location:** `tests/api/`
 
-Usa este documento para generar pruebas de API con Playwright y TypeScript enfocadas en el comportamiento de AngelFire. No inventes rutas. La lista `Routes` es la fuente de verdad para los paths; los contratos de request/response deben confirmarse con el servicio, la UI o respuestas reales del entorno.
+Use this document to generate API tests with Playwright and TypeScript that focus on AngelFire behavior. Do not invent routes. The `Routes` list is the source of truth for paths; confirm request/response contracts with the service, UI, or real environment responses.
 
-## Contexto de autenticación
+## Authentication context
 
-Las credenciales de prueba de la instancia local se leen desde `.env`:
+Test credentials for the local instance are read from `.env`:
 
-| Rol | Variable de cuenta | Variable de PIN |
+| Role | Account variable | PIN variable |
 |---|---|---|
 | Admin | `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` | `ANGELFIRE_ADMIN_PIN` |
 | Cashier | `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` | `ANGELFIRE_CASHIER_PIN` |
-| Customer-service | `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` | `ANGELFIRE_CUSTOMER_SERVICE_PIN` |
+| Customer service | `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` | `ANGELFIRE_CUSTOMER_SERVICE_PIN` |
 | Client | `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` | `ANGELFIRE_CLIENT_PIN` |
 
-- El login de AngelFire usa número de cuenta y PIN.
-- Lee las credenciales de variables de entorno; nunca copies sus valores a los prompts, pruebas, títulos, logs ni reportes.
-- `.env` es local y debe permanecer ignorado por Git.
-- No asumas que los nombres de rol indicados coinciden exactamente con el texto de la respuesta; valida el rol observado.
-- `POST_LOGIN` (`/api/v1/login`) devolvió HTTP `200` al iniciar sesión desde la UI. La respuesta observada contiene `message`, `token`, `user` y `account`; el usuario incluye `role` y la cuenta `account_number`. Valida esos campos sin imprimir ni adjuntar el token ni el PIN a logs, errores, traces o reportes.
-- `routes.ts` documenta paths, pero no define payloads, autenticación, permisos, códigos de estado ni esquemas completos. No conviertas los ejemplos de este documento ni los schemas existentes en contratos garantizados si no se verifican.
-- Los identificadores de ruta `:id`, `:account_id`, `:loan_id`, `:user_id` y `:file_id` son parámetros de ruta; resuélvelos con datos del API. No asumas que `account_number` es el ID interno de la cuenta.
-- Usa el mecanismo de autenticación que acepte cada endpoint (por ejemplo, token Bearer o cookie de sesión) y obtenlo durante la prueba. No compartas estado de autenticación entre pruebas salvo que sea intencional.
+- AngelFire sign-in uses an account number and PIN.
+- Read credentials from environment variables; never copy their values into prompts, tests, titles, logs, or reports.
+- `.env` is local and must remain Git-ignored.
+- Do not assume the listed role names match the response text exactly; verify the observed role.
+- `POST_LOGIN` (`/api/v1/login`) returned HTTP `200` when signing in through the UI. The observed response contains `message`, `token`, `user`, and `account`; the user includes `role` and the account includes `account_number`. Validate these fields without printing or attaching the token or PIN to logs, errors, traces, or reports.
+- `routes.ts` documents paths, but does not define payloads, authentication, permissions, status codes, or complete schemas. Do not treat examples in this document or existing schemas as guaranteed contracts without verification.
+- Route identifiers `:id`, `:account_id`, `:loan_id`, `:user_id`, and `:file_id` are path parameters; resolve them using API data. Do not assume `account_number` is an internal account ID.
+- Use the authentication mechanism accepted by each endpoint (for example, a Bearer token or session cookie) and obtain it during the test. Do not share authentication state between tests unless intentional.
 
-## Reglas comunes
+## Common rules
 
-- Implementa pruebas con `@playwright/test` y `request`/`APIRequestContext` en `tests/api/`.
-- Reutiliza las constantes de `Routes` desde `api/endpoints/routes.ts`. Sustituye sus parámetros de ruta de forma segura y clara.
-- Usa `Routes.BASE_URL` (`http://localhost:3001`) en vez de repetir hosts.
-- Aserta status, content type, forma y campos relevantes según el contrato comprobado. No afirmes códigos, nombres de campos, mensajes o arreglos de respuesta que no estén confirmados.
-- Para errores, verifica que la solicitud falle de la forma prevista por el contrato real; no asumas `401`, `403`, `404` o un texto concreto sin evidencia.
-- Mantén independientes las pruebas; los flujos que reutilizan IDs o tokens deben obtenerlos dentro de la propia prueba o de un fixture explícito.
-- Usa `testdata/angelfire_logindata.csv`, `testdata/angelfire_logindata.json` o `testdata/angelfire_logindata.xlsx` para login data-driven cuando se solicite. Comprueba que cada fila marcada como `success` use una cuenta realmente válida.
-- No imprimas datos sensibles. En especial, nunca incluyas PIN, token, cabeceras `Authorization` ni respuestas de autenticación completas en títulos, mensajes de assertion o reportes.
-- Los POST, PUT, PATCH y DELETE pueden persistir cambios. No los ejecutes en la instancia compartida con cuentas o registros reales salvo que sean operaciones de setup/cleanup autorizadas y no destructivas.
-- Prueba operaciones financieras y acciones administrativas mutantes solo en un entorno desechable/restaurable, con datos creados para la prueba y limpieza segura. No deposites, retires, transfieras, pagues, bloquees, desactives ni elimines datos compartidos.
-- La autorización para mutaciones API es independiente de `ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED`. Requiere `ANGELFIRE_TEST_ENV_ISOLATED=true` y `ANGELFIRE_API_MUTATIONS_AUTHORIZED=true`; no configures esta última en `.env` sin autorización explícita. No habilites ni ejecutes pruebas mutantes durante una validación de solo lectura.
-- No hagas ejecutables los casos mutantes hasta confirmar sus payloads y disponer de recursos de prueba desechables específicos del endpoint; nunca uses las cuentas compartidas de Client, Cashier o Admin como cuentas de mutación.
-- Los schemas JSON de `api/schemas/` son auxiliares y pueden contener campos/códigos inferidos; usa `routes.ts` para paths y confirma el contrato de ejecución antes de hacer aserciones exactas. No existe actualmente `cashier_api_schema.json`.
+- Implement tests with `@playwright/test` and `request`/`APIRequestContext` under `tests/api/`.
+- Reuse `Routes` constants from `api/endpoints/routes.ts`. Substitute route parameters safely and clearly.
+- Use `Routes.BASE_URL` (`http://localhost:3001`) instead of repeating hosts.
+- Assert status, content type, response shape, and relevant fields according to the verified contract. Do not assert unconfirmed status codes, field names, messages, or response arrays.
+- For errors, verify that the request fails as specified by the actual contract; do not assume `401`, `403`, `404`, or a specific message without evidence.
+- Keep tests independent; flows that reuse IDs or tokens must obtain them within the test or through an explicit fixture.
+- Use `testdata/angelfire_logindata.csv`, `testdata/angelfire_logindata.json`, or `testdata/angelfire_logindata.xlsx` for data-driven sign-in when requested. Verify that every row marked `success` uses a genuinely valid account.
+- Do not print sensitive data. In particular, never include PINs, tokens, `Authorization` headers, or complete authentication responses in titles, assertion messages, or reports.
+- POST, PUT, PATCH, and DELETE requests can persist changes. Do not run them against shared accounts or records on the shared instance unless they are authorized, non-destructive setup/cleanup operations.
+- Test financial operations and mutating administrative actions only in a disposable/restorable environment, using test-created data and safe cleanup. Do not deposit, withdraw, transfer, pay, block, deactivate, or delete shared data.
+- Authorization for API mutations is independent of `ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED`. Require `ANGELFIRE_TEST_ENV_ISOLATED=true` and `ANGELFIRE_API_MUTATIONS_AUTHORIZED=true`; do not set the latter in `.env` without explicit authorization. Do not enable or run mutating tests during a read-only validation.
+- Do not make mutation cases executable until their payloads are confirmed and endpoint-specific disposable test resources are available; never use shared Client, Cashier, or Admin accounts as mutation targets.
+- JSON schemas under `api/schemas/` are auxiliary and may contain inferred fields or status codes. Use `routes.ts` for paths and confirm runtime contracts before making exact assertions. There is currently no `cashier_api_schema.json`.
 
 ---
 
-# Catálogo de endpoints
+# Endpoint catalog
 
-Usa exclusivamente estos nombres de `Routes` y paths. `PATH_PROFILE` está nombrado como PATCH, pero la constante no especifica el verbo HTTP: confirmar el verbo soportado por el handler antes de escribir la prueba.
+Use only these `Routes` names and paths. `PATH_PROFILE` is labeled as PATCH, but the constant does not specify the HTTP verb: confirm which verb the handler supports before writing the test.
 
 ## Public APIs
 
-| Constante | Método | Path |
+| Constant | Method | Path |
 |---|---|---|
 | `POST_REGISTER` | POST | `/api/v1/register` |
 | `POST_LOGIN` | POST | `/api/v1/login` |
@@ -60,7 +60,7 @@ Usa exclusivamente estos nombres de `Routes` y paths. `PATH_PROFILE` está nombr
 
 ## Client APIs
 
-| Constante | Método | Path |
+| Constant | Method | Path |
 |---|---|---|
 | `POST_LOGOUT` | POST | `/api/v1/logout` |
 | `GET_PRACTICE_PARAMS` | GET | `/api/v1/practice/params` |
@@ -104,14 +104,14 @@ Usa exclusivamente estos nombres de `Routes` y paths. `PATH_PROFILE` está nombr
 
 ## Cashier APIs
 
-| Constante | Método | Path |
+| Constant | Method | Path |
 |---|---|---|
 | `POST_CASHIER_DEPOSIT` | POST | `/api/v1/manager/accounts/:account_id/deposit` |
 | `POST_CASHIER_WITHDRAW` | POST | `/api/v1/manager/accounts/:account_id/withdraw` |
 
 ## Manager APIs
 
-| Constante | Método | Path |
+| Constant | Method | Path |
 |---|---|---|
 | `GET_CONTACTS` | GET | `/api/v1/contacts` |
 | `POST_CONTACT` | POST | `/api/v1/contacts` |
@@ -136,7 +136,7 @@ Usa exclusivamente estos nombres de `Routes` y paths. `PATH_PROFILE` está nombr
 
 ## Admin APIs
 
-| Constante | Método | Path |
+| Constant | Method | Path |
 |---|---|---|
 | `POST_ADMIN_USER` | POST | `/api/v1/manager/users` |
 | `GET_ADMIN_USER` | GET | `/api/v1/manager/users/:id` |
@@ -148,82 +148,82 @@ Usa exclusivamente estos nombres de `Routes` y paths. `PATH_PROFILE` está nombr
 
 ---
 
-# Escenarios de prueba sugeridos
+# Suggested test scenarios
 
-## 1. Login válido por rol
+## 1. Successful sign-in by role
 
-Crear pruebas independientes para las cuentas customer y admin:
+Create independent tests for the customer and Admin accounts:
 
-1. Enviar `POST_LOGIN` con las credenciales de prueba del rol correspondiente y el formato de request que acepta el servicio.
-2. Verificar el status exitoso observado (HTTP `200` en la instancia local).
-3. Validar `message`, `token`, `user` y `account` según el response comprobado; validar rol y número de cuenta esperados.
-4. Mantener el token en memoria para las pruebas que necesiten autenticación; no escribirlo a logs o artefactos.
+1. Send `POST_LOGIN` with the test credentials for the corresponding role and the request format accepted by the service.
+2. Verify the observed successful status (HTTP `200` on the local instance).
+3. Validate `message`, `token`, `user`, and `account` against the verified response; verify the expected role and account number.
+4. Keep the token in memory for tests that need authentication; do not write it to logs or artifacts.
 
-## 2. Login inválido y logout
+## 2. Invalid sign-in and logout
 
-- Probar credenciales inválidas, cuenta desconocida, PIN vacío y campos vacíos.
-- Afirmar rechazo y ausencia de autenticación según el contrato real; no fijar mensaje/código sin comprobarlo.
-- Con un login válido, invocar `POST_LOGOUT` si aplica al mecanismo de sesión y verificar que la sesión/token deja de permitir las operaciones protegidas según el comportamiento implementado.
+- Test invalid credentials, an unknown account, an empty PIN, and empty fields.
+- Assert rejection and lack of authentication according to the actual contract; do not assert an unverified message or status code.
+- With a valid sign-in, call `POST_LOGOUT` if applicable to the session mechanism and verify that the session/token no longer permits protected operations according to the implemented behavior.
 
-## 3. APIs públicas de lectura
+## 3. Public read APIs
 
-- `GET_CURRENCY_RATES`: probar consulta por defecto y parámetros solo si el handler los soporta; validar forma y tipos de la respuesta observada.
-- `GET_SERVICES`: verificar estructura de la lista de servicios que utiliza la UI.
-- Para `POST_REGISTER`, probar validación y alta solo en entorno aislado con email/datos únicos. Capturar el ID y limpiar el usuario únicamente si existe una estrategia segura y aprobada.
+- `GET_CURRENCY_RATES`: test the default query and parameters only if the handler supports them; validate the observed response shape and types.
+- `GET_SERVICES`: verify the structure of the service list used by the UI.
+- For `POST_REGISTER`, test validation and account creation only in an isolated environment with unique email/data. Capture the ID and delete the user only if a safe, approved cleanup strategy exists.
 
-## 4. Consultas del cliente
+## 4. Client queries
 
-Con login customer y autenticación real:
+Using Client sign-in and real authentication:
 
-- Consultar `GET_ACCOUNTS`, `GET_ACCOUNT`, `GET_BALANCE`, `GET_SUMMARY`.
-- Consultar transacciones (`GET_TRANSACTION`), préstamos (`GET_LOANS`, `GET_LOAN`) e installments (`GET_INSTALLMENTS`).
-- Consultar destinatarios (`GET_RECIPIENTS`, `GET_RECIPIENTS_SEARCH`), servicios (`GET_SERVICE`), estado ATM (`GET_ATM_BALANCE`, `GET_ATM_STATEMENT`), perfil/domicilio (`GET_PROFILE`, `GET_ADDRESS`), API keys (`GET_API_KEYS`) y archivos (`GET_FILE`).
-- Usar IDs devueltos por el API o datos preparados; no asumir IDs fijos, saldos, montos, número de resultados ni contenido estático.
-- Probar IDs inexistentes y acceso a recursos ajenos solo si el entorno y la política permiten hacerlo, y validar la respuesta conforme al contrato observado.
+- Query `GET_ACCOUNTS`, `GET_ACCOUNT`, `GET_BALANCE`, and `GET_SUMMARY`.
+- Query transactions (`GET_TRANSACTION`), loans (`GET_LOANS`, `GET_LOAN`), and installments (`GET_INSTALLMENTS`).
+- Query recipients (`GET_RECIPIENTS`, `GET_RECIPIENTS_SEARCH`), services (`GET_SERVICE`), ATM status (`GET_ATM_BALANCE`, `GET_ATM_STATEMENT`), profile/address (`GET_PROFILE`, `GET_ADDRESS`), API keys (`GET_API_KEYS`), and files (`GET_FILE`).
+- Use IDs returned by the API or prepared data; do not assume fixed IDs, balances, amounts, result counts, or static content.
+- Test nonexistent IDs and access to other users' resources only if the environment and policy allow it; validate the response according to the observed contract.
 
-## 5. Operaciones del cliente (solo datos desechables)
+## 5. Client operations (disposable data only)
 
-En un entorno aislado y restaurable, cubrir:
+In an isolated, restorable environment, cover:
 
-- `POST_ACCOUNT`, `POST_DEPOSIT`, `POST_WITHDRAW`, `POST_TRANSFER`, `POST_PAY_SERVICE`.
-- `POST_TRANSACTION`, `POST_LOAN`, `POST_PAY_LOAN`.
-- `POST_RECIPIENT` y su limpieza con `DELETE_RECIPIENT`.
-- Operaciones ATM `POST_ATM_DEPOSIT` y `POST_ATM_WITHDRAW`.
-- Actualizaciones de perfil, PIN/password básico y domicilio (`PUT_PROFILE`, `PATH_PROFILE`, `PUT_BASIC_AUTH_PASSWORD`, `PUT_ADDRESS`).
-- Gestión de API keys (`POST_API_KEY`, `DELETE_API_KEY`) y archivos (`POST_FILE`, `DELETE_FILE`).
+- `POST_ACCOUNT`, `POST_DEPOSIT`, `POST_WITHDRAW`, `POST_TRANSFER`, and `POST_PAY_SERVICE`.
+- `POST_TRANSACTION`, `POST_LOAN`, and `POST_PAY_LOAN`.
+- `POST_RECIPIENT` and its cleanup with `DELETE_RECIPIENT`.
+- ATM operations `POST_ATM_DEPOSIT` and `POST_ATM_WITHDRAW`.
+- Profile, basic PIN/password, and address updates (`PUT_PROFILE`, `PATH_PROFILE`, `PUT_BASIC_AUTH_PASSWORD`, `PUT_ADDRESS`).
+- API key management (`POST_API_KEY`, `DELETE_API_KEY`) and files (`POST_FILE`, `DELETE_FILE`).
 
-Para cada operación, comprobar validación de entrada, autorización, resultado y efectos en consultas posteriores cuando el sistema lo permita. No utilizar cuentas compartidas para probar operaciones que alteren saldo, préstamos, identidad o archivos.
+For each operation, verify input validation, authorization, result, and effects in subsequent queries when the system allows it. Do not use shared accounts to test operations that change balances, loans, identity, or files.
 
 ## 6. Cashier
 
-- Probar `POST_CASHIER_DEPOSIT` y `POST_CASHIER_WITHDRAW` solo con una cuenta/rol cashier preparada en el entorno de pruebas.
-- No asumir que las cuentas de prueba customer o admin son cashier.
-- Verificar autorización del rol y efectos financieros únicamente con datos aislados.
+- Test `POST_CASHIER_DEPOSIT` and `POST_CASHIER_WITHDRAW` only with an account/role prepared for the test environment.
+- Do not assume the test Customer or Admin accounts are Cashier accounts.
+- Verify role authorization and financial effects only with isolated data.
 
 ## 7. Manager
 
-- Consultas: contactos (`GET_CONTACTS`, `GET_CONTACT`), reportes (`GET_MANAGER_REPORTS_OVERVIEW`, `GET_MANAGER_REPORTS_LOANS`, `GET_MANAGER_REPORTS_ACCOUNTS_ACTIVITY`), logins (`GET_LOGINS`, `GET_LOGIN_DOWNLOAD`), usuarios (`GET_USERS`, `GET_USER`), resumen de cuenta, cuotas y descargas (`GET_ACCOUNT_SUMMARY`, `GET_INSTALLMENTS_`, `GET_INSTALLMENTS_SUMMARY`, `GET_INSTALLMENTS_DOWNLOAD`) y operaciones (`GET_OPERATIONS`, `GET_DOWNLOAD_OPERATIONS`).
-- Escrituras: `POST_CONTACT`, `POST_LOAN_PREVIEW`, `POST_LOANS`, `POST_CANCEL_LOAN`, `POST_PAY_LOAN_GESTION`.
-- Para descargas, validar status, headers y contenido según el formato real (sin asumir CSV/PDF/binary de antemano).
-- Ejecutar escrituras únicamente en entorno aislado. No cancelar ni pagar préstamos en datos compartidos.
+- Queries: contacts (`GET_CONTACTS`, `GET_CONTACT`), reports (`GET_MANAGER_REPORTS_OVERVIEW`, `GET_MANAGER_REPORTS_LOANS`, `GET_MANAGER_REPORTS_ACCOUNTS_ACTIVITY`), logins (`GET_LOGINS`, `GET_LOGIN_DOWNLOAD`), users (`GET_USERS`, `GET_USER`), account summary, installments, and downloads (`GET_ACCOUNT_SUMMARY`, `GET_INSTALLMENTS_`, `GET_INSTALLMENTS_SUMMARY`, `GET_INSTALLMENTS_DOWNLOAD`), and operations (`GET_OPERATIONS`, `GET_DOWNLOAD_OPERATIONS`).
+- Writes: `POST_CONTACT`, `POST_LOAN_PREVIEW`, `POST_LOANS`, `POST_CANCEL_LOAN`, and `POST_PAY_LOAN_GESTION`.
+- For downloads, validate status, headers, and content against the actual format; do not assume CSV/PDF/binary in advance.
+- Run writes only in an isolated environment. Do not cancel or pay loans using shared data.
 
 ## 8. Admin
 
-- Verificar endpoints de usuarios: crear (`POST_ADMIN_USER`), leer (`GET_ADMIN_USER`), editar (`PATCH_ADMIN_USER`), bloquear/desbloquear, desactivar y eliminar.
-- Usar solo un usuario de prueba creado para la ejecución. Nunca bloquear, desactivar o eliminar las cuentas proporcionadas ni datos preexistentes.
-- Comprobar que customer no obtiene privilegios administrativos y que admin solo accede a las funciones permitidas por la política real.
-- Limpiar únicamente los registros creados por la prueba, sin borrar datos si la identidad del recurso no está confirmada.
+- Verify user endpoints: create (`POST_ADMIN_USER`), read (`GET_ADMIN_USER`), edit (`PATCH_ADMIN_USER`), block/unblock, deactivate, and delete.
+- Use only a test user created for the run. Never block, deactivate, or delete the provided accounts or pre-existing data.
+- Verify that Customer does not gain administrative privileges and that Admin can access only the functions allowed by the actual policy.
+- Clean up only records created by the test; do not delete data unless the resource identity is confirmed.
 
-## 9. Pruebas data-driven de login
+## 9. Data-driven sign-in tests
 
-Leer los casos desde uno de estos archivos:
+Read cases from one of these files:
 
 - `testdata/angelfire_logindata.csv`
 - `testdata/angelfire_logindata.json`
 - `testdata/angelfire_logindata.xlsx`
 
-Campos: `testName`, `accountNumber`, `pin`, `expected` (`success` o `failure`); `role` puede añadirse para verificar autorización. Crear un caso independiente por fila, mantener vacíos/espacios tal como se proporcionan y nunca incluir el PIN en el nombre del test o salida. Para `success`, utilizar las cuentas confirmadas en este documento. No aceptar otras filas marcadas `success` sin verificar previamente que sus credenciales sean válidas en el entorno.
+Fields: `testName`, `accountNumber`, `pin`, `expected` (`success` or `failure`); `role` may be added to verify authorization. Create an independent case per row, preserve empty/whitespace values as provided, and never include the PIN in test names or output. For `success`, use only accounts confirmed in this document. Do not accept other rows marked `success` without first verifying their credentials in the environment.
 
-## Resultado esperado
+## Expected result
 
-Las pruebas representan los endpoints de AngelFire definidos en `routes.ts`, validan respuestas reales sin imponer contratos inventados y no alteran cuentas ni datos compartidos.
+Tests represent the AngelFire endpoints defined in `routes.ts`, validate real responses without imposing invented contracts, and do not alter shared accounts or data.
