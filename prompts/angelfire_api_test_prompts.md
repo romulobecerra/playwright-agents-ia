@@ -39,6 +39,8 @@ Las credenciales de prueba de la instancia local se leen desde `.env`:
 - No imprimas datos sensibles. En especial, nunca incluyas PIN, token, cabeceras `Authorization` ni respuestas de autenticación completas en títulos, mensajes de assertion o reportes.
 - Los POST, PUT, PATCH y DELETE pueden persistir cambios. No los ejecutes en la instancia compartida con cuentas o registros reales salvo que sean operaciones de setup/cleanup autorizadas y no destructivas.
 - Prueba operaciones financieras y acciones administrativas mutantes solo en un entorno desechable/restaurable, con datos creados para la prueba y limpieza segura. No deposites, retires, transfieras, pagues, bloquees, desactives ni elimines datos compartidos.
+- La autorización para mutaciones API es independiente de `ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED`. Requiere `ANGELFIRE_TEST_ENV_ISOLATED=true` y `ANGELFIRE_API_MUTATIONS_AUTHORIZED=true`; no configures esta última en `.env` sin autorización explícita. No habilites ni ejecutes pruebas mutantes durante una validación de solo lectura.
+- No hagas ejecutables los casos mutantes hasta confirmar sus payloads y disponer de recursos de prueba desechables específicos del endpoint; nunca uses las cuentas compartidas de Client, Cashier o Admin como cuentas de mutación.
 - Los schemas JSON de `api/schemas/` son auxiliares y pueden contener campos/códigos inferidos; usa `routes.ts` para paths y confirma el contrato de ejecución antes de hacer aserciones exactas. No existe actualmente `cashier_api_schema.json`.
 
 ---

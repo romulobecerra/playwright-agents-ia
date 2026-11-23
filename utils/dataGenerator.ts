@@ -27,11 +27,11 @@ export class RandomDataUtil {
       provider: 'example.com',
     });
 
-    return email.replace('@', `+${faker.string.uuid()}@`);
+    return email.replace('@', `+${faker.string.uuid()}@`).toLowerCase();
   }
 
   static getPhoneNumber(): string {
-    return faker.phone.number({ style: 'national' });
+    return faker.phone.number({ style: 'international' }).replace(/[^\d+]/g, '');
   }
 
   static getDateOfBirth(): string {
@@ -87,6 +87,20 @@ export class RandomDataUtil {
       phone: this.getPhoneNumber(),
       date_of_birth: this.getDateOfBirth(),
       pin: this.getPin(),
+    };
+  }
+
+  static generateRegistrationAddressData(): {
+    country: string;
+    city: string;
+    province: string;
+    street: string;
+  } {
+    return {
+      country: faker.location.country(),
+      city: faker.location.city(),
+      province: faker.location.state(),
+      street: faker.location.street(),
     };
   }
 }
