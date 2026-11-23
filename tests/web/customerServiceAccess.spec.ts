@@ -14,18 +14,32 @@ import { Helper } from '../../utils/helper';
 
 const roles = ['customer-service', 'client', 'cashier', 'admin'] as const;
 type Role = (typeof roles)[number];
+const expectedRoleLabels: Record<Role, string> = {
+  'customer-service': 'customer_service',
+  client: 'customer',
+  cashier: 'cashier',
+  admin: 'admin',
+};
 
 const mutatingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+test.use({ screenshot: 'off', video: 'off', trace: 'off' });
 
 test('Customer-service views and role access comparison @master @sanity @regression @web', async ({
   page,
   loginPage,
   dashboardPage,
+  autoAcceptDialogs,
 }) => {
   test.setTimeout(120_000);
 
   const loginUrl = page.url();
-  const roleAccess: Partial<Record<Role, string[]>> = {};
+  const dashboardUrl = new URL('/angelfire/dashboard.html', loginUrl).toString();
+  const roleAccess: Partial<Record<Role, {
+    displayedRole: string;
+    visibleFeatures: string[];
+    contactsSectionVisible: boolean;
+  }>> = {};
   const observedMutationMethods: string[] = [];
 
   for (const [index, role] of roles.entries()) {
@@ -55,13 +69,64 @@ test('Customer-service views and role access comparison @master @sanity @regress
       try {
         await loginPage.login(accountNumber, pin);
         expect(await dashboardPage.isDashboardVisible()).toBe(true);
+        expect(await dashboardPage.hasVisibleIdentity()).toBe(true);
+        expect(await dashboardPage.isRoleVisible(expectedRoleLabels[role])).toBe(true);
 
         const visibleFeatures = await dashboardPage.getVisibleFeatureLabels();
         expect(visibleFeatures.length).toBeGreaterThan(0);
-        roleAccess[role] = visibleFeatures;
+        const displayedRole = await dashboardPage.getRoleLabel();
+        const contactsSectionVisible = await dashboardPage.isContactsSectionVisible();
+        roleAccess[role] = {
+          displayedRole,
+          visibleFeatures,
+          contactsSectionVisible,
+        };
+
+        if (role === 'client') {
+          expect(await dashboardPage.isClientViewVisible()).toBe(true);
+          expect(await dashboardPage.isAdminViewVisible()).toBe(false);
+          expect(await dashboardPage.isCashierViewVisible()).toBe(false);
+          expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(false);
+          expect(await dashboardPage.areClientSummaryAreasVisible()).toBe(true);
+          expect(await dashboardPage.getClientTablePageSizeOptions('installments'))
+            .toEqual(['10', '20', '50']);
+          expect(await dashboardPage.getClientTablePageSizeOptions('transactions'))
+            .toEqual(['10', '20', '50']);
+        } else if (role === 'cashier') {
+          expect(await dashboardPage.isCashierViewVisible()).toBe(true);
+          expect(await dashboardPage.isClientViewVisible()).toBe(false);
+          expect(await dashboardPage.isAdminViewVisible()).toBe(false);
+          expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(false);
+          const cashierFormsValidity = await dashboardPage.getCashierFormsValidity();
+          expect(cashierFormsValidity.length).toBeGreaterThan(0);
+          expect(cashierFormsValidity.every(isValid => !isValid)).toBe(true);
+        } else if (role === 'customer-service') {
+          expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(true);
+          expect(await dashboardPage.isClientViewVisible()).toBe(false);
+          expect(await dashboardPage.isAdminViewVisible()).toBe(false);
+          expect(await dashboardPage.isCashierViewVisible()).toBe(false);
+          expect(await dashboardPage.isCustomerServiceSearchVisible()).toBe(true);
+        } else {
+          expect(await dashboardPage.isAdminViewVisible()).toBe(true);
+          expect(await dashboardPage.isClientViewVisible()).toBe(false);
+          expect(await dashboardPage.isCashierViewVisible()).toBe(false);
+          expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(false);
+        }
       } finally {
         page.off('request', observeMutation);
       }
+
+      const stopDialogHandling = await autoAcceptDialogs();
+      try {
+        await dashboardPage.logout();
+      } finally {
+        await stopDialogHandling();
+      }
+
+      await expect(page).toHaveURL(/\/angelfire\/(?:login\.html)?(?:\?.*)?$/);
+      await page.goto(dashboardUrl);
+      await expect(page).toHaveURL(/\/angelfire\/(?:login\.html)?(?:\?.*)?$/);
+      expect(await dashboardPage.isDashboardVisible()).toBe(false);
     });
   }
 

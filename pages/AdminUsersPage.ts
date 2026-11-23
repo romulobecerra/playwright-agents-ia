@@ -1,5 +1,6 @@
-import { Locator, Page, type Dialog } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 import { Routes } from '../api/endpoints/routes';
+import { Helper } from '../utils/helper';
 
 export type AdminUserFormData = {
   firstName: string;
@@ -23,7 +24,9 @@ export class AdminUsersPage {
   private readonly createUserForm: Locator;
   private readonly userRoleSelector: Locator;
   private readonly usersTable: Locator;
+  private readonly usersPerPageSelector: Locator;
   private readonly refreshUsersButton: Locator;
+  private readonly usersPageInfo: Locator;
   private readonly nextUsersPageButton: Locator;
   private readonly previousUsersPageButton: Locator;
 
@@ -41,10 +44,12 @@ export class AdminUsersPage {
       .locator('section.panel.table-panel')
       .filter({ has: page.getByRole('heading', { name: 'Usuarios del sistema', exact: true }) })
       .getByRole('table');
+    this.usersPerPageSelector = page.locator('#adminUsersPerPage');
     this.refreshUsersButton = page.getByRole('button', {
       name: 'Actualizar panel admin',
       exact: true,
     });
+    this.usersPageInfo = page.locator('#adminUsersPageInfo');
     this.nextUsersPageButton = page.locator('#adminUsersNextPageBtn');
     this.previousUsersPageButton = page.locator('#adminUsersPrevPageBtn');
   }
@@ -99,7 +104,24 @@ export class AdminUsersPage {
 
     const response = await responsePromise;
     if (!response.ok()) {
-      throw new Error(`Admin user creation failed with HTTP ${response.status()}.`);
+      const responseBody = await response.text();
+      const safeResponseBody = [
+        user.firstName,
+        user.lastName,
+        user.email,
+        user.phone,
+        user.dateOfBirth,
+        user.pin,
+      ]
+        .filter(Boolean)
+        .reduce(
+          (body, value) => body.split(value).join('[redacted]'),
+          responseBody,
+        );
+
+      throw new Error(
+        `Admin user creation failed with HTTP ${response.status()}: ${safeResponseBody}`,
+      );
     }
   }
 
@@ -107,7 +129,46 @@ export class AdminUsersPage {
    * Refreshes the admin user list.
    */
   async refreshUserList(): Promise<void> {
+    const responsePromise = this.page.waitForResponse(response => (
+      response.request().method() === 'GET'
+      && new URL(response.url()).pathname === Routes.GET_USERS
+    ));
+
     await this.refreshUsersButton.click();
+
+    const response = await responsePromise;
+    if (!response.ok()) {
+      throw new Error(`Admin user refresh failed with HTTP ${response.status()}.`);
+    }
+  }
+
+  /**
+   * Sets the user-list page size and waits for the UI refresh.
+   * @param pageSize - Number of users shown per page
+   */
+  async setUsersPerPage(pageSize: 10 | 20 | 50): Promise<void> {
+    if (await this.usersPerPageSelector.inputValue() === String(pageSize)) {
+      return;
+    }
+
+    const responsePromise = this.page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET'
+        && url.pathname === Routes.GET_USERS
+        && url.searchParams.get('page') === '1'
+        && url.searchParams.get('per_page') === String(pageSize);
+    });
+
+    await this.usersPerPageSelector.selectOption(String(pageSize));
+
+    const response = await responsePromise;
+    if (!response.ok()) {
+      throw new Error(`Admin user page-size update failed with HTTP ${response.status()}.`);
+    }
+
+    await this.page.waitForFunction(() => (
+      document.getElementById('adminUsersPageInfo')?.textContent?.split('/')[0]?.trim() === '1'
+    ));
   }
 
   /**
@@ -182,14 +243,18 @@ export class AdminUsersPage {
       throw new Error('Refusing to delete because the test-user identity is not unique.');
     }
 
-    const handleDialog = async (dialog: Dialog): Promise<void> => {
-      await dialog.accept();
-    };
-    this.page.on('dialog', handleDialog);
-    try {
-      await rows[0].getByRole('button', { name: 'Eliminar', exact: true }).click();
-    } finally {
-      this.page.off('dialog', handleDialog);
+    const userId = (await rows[0].getByRole('cell').first().innerText()).trim();
+    const deleteRoute = Helper.replaceRouteParams(Routes.DELETE_ADMIN_USER, { id: userId });
+    const responsePromise = this.page.waitForResponse(response => (
+      response.request().method() === 'DELETE'
+      && new URL(response.url()).pathname === deleteRoute
+    ));
+
+    await rows[0].getByRole('button', { name: 'Eliminar', exact: true }).click();
+
+    const response = await responsePromise;
+    if (!response.ok()) {
+      throw new Error(`Admin user deletion failed with HTTP ${response.status()}.`);
     }
   }
 
@@ -216,19 +281,18 @@ export class AdminUsersPage {
     value: string,
   ): Promise<number> {
     let count = 0;
-    const nextPage = this.nextUsersPageButton;
-
     await this.goToFirstUsersPage();
     while (true) {
       const currentPageCount = (
         await this.getCurrentPageUserRowsByCellValue(columnIndex, value)
       ).length;
       count += currentPageCount;
-      if (count > 1 || await nextPage.isDisabled()) {
+      const { currentPage, totalPages } = await this.getUsersPageInfo();
+      if (count > 1 || currentPage >= totalPages) {
         return count;
       }
 
-      await nextPage.click();
+      await this.goToUsersPage(currentPage + 1, this.nextUsersPageButton);
     }
   }
 
@@ -241,7 +305,10 @@ export class AdminUsersPage {
 
     for (const row of rows) {
       const cells = await row.getByRole('cell').all();
-      if (cells.length > columnIndex && (await cells[columnIndex].innerText()).trim() === value) {
+      if (
+        cells.length > columnIndex
+        && (await cells[columnIndex].innerText()).trim().toLowerCase() === value.trim().toLowerCase()
+      ) {
         matchingRows.push(row);
       }
     }
@@ -263,17 +330,55 @@ export class AdminUsersPage {
       if (rows.length === 1) {
         return rows[0];
       }
-      if (await this.nextUsersPageButton.isDisabled()) {
+      const { currentPage, totalPages } = await this.getUsersPageInfo();
+      if (currentPage >= totalPages) {
         return undefined;
       }
 
-      await this.nextUsersPageButton.click();
+      await this.goToUsersPage(currentPage + 1, this.nextUsersPageButton);
     }
   }
 
   private async goToFirstUsersPage(): Promise<void> {
     while (!(await this.previousUsersPageButton.isDisabled())) {
-      await this.previousUsersPageButton.click();
+      const { currentPage } = await this.getUsersPageInfo();
+      await this.goToUsersPage(currentPage - 1, this.previousUsersPageButton);
     }
+  }
+
+  private async goToUsersPage(pageNumber: number, button: Locator): Promise<void> {
+    const responsePromise = this.page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET'
+        && url.pathname === Routes.GET_USERS
+        && url.searchParams.get('page') === String(pageNumber);
+    });
+
+    await button.click();
+
+    const response = await responsePromise;
+    if (!response.ok()) {
+      throw new Error(`Admin user pagination failed with HTTP ${response.status()}.`);
+    }
+
+    await this.page.waitForFunction(expectedPage => {
+      const currentPage = document
+        .getElementById('adminUsersPageInfo')
+        ?.textContent
+        ?.split('/')[0]
+        ?.trim();
+      return currentPage === String(expectedPage);
+    }, pageNumber);
+  }
+
+  private async getUsersPageInfo(): Promise<{ currentPage: number; totalPages: number }> {
+    const pageInfo = (await this.usersPageInfo.innerText()).split('/');
+    const currentPage = Number(pageInfo[0]?.trim());
+    const totalPages = Number(pageInfo[1]?.trim());
+    if (!Number.isInteger(currentPage) || !Number.isInteger(totalPages)) {
+      throw new Error('Admin user pagination state is invalid.');
+    }
+
+    return { currentPage, totalPages };
   }
 }

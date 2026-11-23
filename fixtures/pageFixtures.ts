@@ -4,6 +4,7 @@ import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { ClientOperationsPage } from '../pages/ClientOperationsPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
+import { autoAcceptDialogs as registerDialogHandler } from '../utils/dialogHandler';
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ type PageFixtures = {
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
   clientOperationsPage: ClientOperationsPage;
+  autoAcceptDialogs: () => Promise<() => Promise<void>>;
 };
 
 export const test = base.extend<PageFixtures>({
@@ -30,6 +32,9 @@ export const test = base.extend<PageFixtures>({
   },
   clientOperationsPage: async ({ page }, use) => {
     await use(new ClientOperationsPage(page));
+  },
+  autoAcceptDialogs: async ({ page }, use) => {
+    await use(() => registerDialogHandler(page));
   },
 });
 

@@ -28,6 +28,7 @@ const userMutationAuthorized = (
 
 test('Admin customer user lifecycle @master @isolated @admin @web', async ({
   page,
+  autoAcceptDialogs,
   adminUsersPage,
   dashboardPage,
   loginPage,
@@ -37,6 +38,7 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
     'Requires an isolated test environment and explicit user-cleanup authorization.',
   );
   test.setTimeout(180_000);
+  const stopAcceptingDialogs = await autoAcceptDialogs();
 
   const loginUrl = page.url();
   const adminCredentials = Helper.getLoginDetails('admin');
@@ -60,6 +62,7 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
       await signInAsAdmin();
     }
 
+    await adminUsersPage.setUsersPerPage(50);
     await adminUsersPage.refreshUserList();
     const matchingUsers = await adminUsersPage.countUsersByEmail(customerEmail);
     if (matchingUsers === 0) {
@@ -81,6 +84,7 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
   try {
     await test.step('1) Sign in as Admin and verify customer creation', async () => {
       await signInAsAdmin();
+      await adminUsersPage.setUsersPerPage(50);
       await adminUsersPage.openCreateUserForm();
       expect(await adminUsersPage.hasRoleOption('customer')).toBe(true);
     });
@@ -101,8 +105,10 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
       await adminUsersPage.createCustomerUser(user);
       await adminUsersPage.refreshUserList();
 
-      const matchingUsers = await adminUsersPage.countUsersByEmail(user.email);
-      expect(matchingUsers).toBe(1);
+      await expect.poll(
+        () => adminUsersPage.countUsersByEmail(user.email),
+        { timeout: 15_000 },
+      ).toBe(1);
 
       const createdUser = await adminUsersPage.findUserByEmail(user.email);
       expect(createdUser?.role.toLowerCase()).toBe('customer');
@@ -131,6 +137,8 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
 
     await test.step('4) Sign in as Admin and delete the test customer', async () => {
       await signInAsAdmin();
+      await adminUsersPage.setUsersPerPage(50);
+      await adminUsersPage.refreshUserList();
       if (!customerAccountNumber) {
         throw new Error('Customer account number was not captured in memory.');
       }
@@ -151,10 +159,14 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
       customerDeleted = true;
     });
   } finally {
-    if (customerEmail && !customerDeleted) {
-      await test.step('Cleanup: delete only the synthetic test customer', async () => {
-        await deleteTestUserIfPresent();
-      });
+    try {
+      if (customerEmail && !customerDeleted) {
+        await test.step('Cleanup: delete only the synthetic test customer', async () => {
+          await deleteTestUserIfPresent();
+        });
+      }
+    } finally {
+      await stopAcceptingDialogs();
     }
   }
 

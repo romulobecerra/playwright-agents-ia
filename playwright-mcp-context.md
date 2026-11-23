@@ -526,12 +526,16 @@ export class XxxPage {
 - The entry-point fixture (typically `homePage`) navigates to the application URL (`process.env.WEB_APP_URL` or the project's configured app-URL variable); every other fixture just does `await use(new XxxPage(page))`.
 - Call `dotenv.config()` at the top and read the app URL from env.
 - Keep a `test.afterEach` cleanup that closes `page` and `context` if not already closed.
+- For authorized flows that can trigger browser dialogs, opt in with the `autoAcceptDialogs` fixture and stop it in `finally`. It accepts alerts, confirmations, before-unload dialogs, and the project's verified in-page action-confirmation dialog; it dismisses prompts. Do not enable it globally or before a mutation-safety gate passes.
 - Re-export `expect` at the bottom: `export { expect } from '@playwright/test';`
 
 ```ts
+import { autoAcceptDialogs as registerDialogHandler } from '../utils/dialogHandler';
+
 type PageFixtures = {
     homePage: HomePage;
     loginPage: LoginPage;
+    autoAcceptDialogs: () => Promise<() => Promise<void>>;
     // ... one entry per page object
 };
 
@@ -542,6 +546,9 @@ export const test = base.extend<PageFixtures>({
     },
     loginPage: async ({ page }, use) => {
         await use(new LoginPage(page));
+    },
+    autoAcceptDialogs: async ({ page }, use) => {
+        await use(() => registerDialogHandler(page));
     },
     // ...
 });

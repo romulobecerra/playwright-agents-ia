@@ -22,6 +22,8 @@ const operations: { type: ClientOperation; buttonName: string }[] = [
 
 const BELOW_MINIMUM_AMOUNT = '0';
 
+test.use({ screenshot: 'off', video: 'off', trace: 'off' });
+
 test('Client operation forms and non-mutating validation @master @sanity @regression @web', async ({
   loginPage,
   clientOperationsPage,
