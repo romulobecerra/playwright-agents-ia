@@ -1,267 +1,266 @@
 # AngelFire Web Test Prompts
 
-**Aplicación:** AngelFire, demo de banca digital  
-**URL de inicio de sesión:** `http://localhost:3001/angelfire/login.html`  
-**URL pública:** `http://localhost:3001/angelfire/`  
-**Panel autenticado:** `http://localhost:3001/angelfire/dashboard.html`
+**Application:** AngelFire, a digital banking demo<br>
+**Login URL:** `http://localhost:3001/angelfire/login.html`<br>
+**Public URL:** `http://localhost:3001/angelfire/`<br>
+**Authenticated dashboard:** `http://localhost:3001/angelfire/dashboard.html`
 
+Use these scenarios as a catalog for creating web tests with Playwright and TypeScript. Implement only the requested scenarios, follow the project structure, and reuse its existing utilities. Accessible selectors and the application's actual behavior take priority over assumed names or messages.
 
-Usa estos escenarios como catálogo para crear pruebas web con Playwright y TypeScript. Implementa únicamente los escenarios solicitados, siguiendo la estructura del proyecto y reutilizando sus utilidades existentes. Los selectores accesibles y el comportamiento real de la aplicación tienen prioridad sobre nombres o mensajes supuestos.
+Implement these scenarios according to the framework conventions in `playwright-mcp-context.md`.
 
-Implementa estos escenarios siguiendo convenciones del framework definidos en playwright-mcp-context.md
+## Local test access context
 
-## Contexto de acceso para pruebas locales
+These test accounts were provided for the local instance:
 
-Estas cuentas de prueba fueron proporcionadas para la instancia local:
-
-| Rol | Variable de cuenta | Variable de PIN |
+| Role | Account variable | PIN variable |
 |---|---|---|
 | Admin | `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` | `ANGELFIRE_ADMIN_PIN` |
 | Cashier | `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` | `ANGELFIRE_CASHIER_PIN` |
-| Customer-service | `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` | `ANGELFIRE_CUSTOMER_SERVICE_PIN` |
+| Customer service | `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` | `ANGELFIRE_CUSTOMER_SERVICE_PIN` |
 | Client | `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` | `ANGELFIRE_CLIENT_PIN` |
 
-- Inicia sesión con **número de cuenta y PIN**, no con correo y contraseña.
-- Lee tanto números de cuenta como PIN desde las variables indicadas; no incluyas sus valores en prompts ni código.
-- Configura las variables en `.env` local, que debe permanecer ignorado por Git.
-- No leas credenciales desde otros archivos ni las imprimas en títulos, logs, aserciones, capturas o reportes.
-- Estas son cuentas de prueba locales; no las presentes como credenciales de producción.
-- No asumas que los nombres de rol indicados coinciden exactamente con el texto de la interfaz. Inspecciona la aplicación y valida el rol mostrado y las opciones disponibles.
-- No verifiques ni imprimas tokens de autenticación.
-- Para un inicio de sesión exitoso, valida el panel, la identidad visible y las opciones que correspondan al rol. No fijes datos variables como saldos, nombres ni movimientos.
+- Sign in with an **account number and PIN**, not an email address and password.
+- Read account numbers and PINs from the listed environment variables; never include their values in prompts or source code.
+- Configure the variables in the local `.env` file, which must remain Git-ignored.
+- Do not read credentials from other files or print them in test titles, logs, assertions, screenshots, or reports.
+- These are local test accounts; do not present them as production credentials.
+- Do not assume the listed role names match the UI text exactly. Inspect the application and verify the displayed role and available options.
+- Do not inspect or print authentication tokens.
+- For a successful sign-in, verify the dashboard, visible identity, and role-appropriate options. Do not hardcode variable data such as balances, names, or transactions.
 
-## Convenciones de implementación
+## Implementation conventions
 
-- Crea las pruebas web en `tests/web/` usando `@playwright/test`.
-- Usa la URL completa de inicio de sesión indicada arriba o configura una `baseURL` reutilizable; no inventes una URL alternativa.
-- Usa locators accesibles de Playwright (`getByRole`, `getByLabel`, etc.) según los nombres reales de la interfaz en español.
-- Mantén cada prueba independiente: inicia o cierra sesión dentro de la propia prueba y no dependas del orden de ejecución.
-- Si una prueba utiliza datos compartidos, no la ejecutes en paralelo cuando pueda afectar a otra.
-- Usa las utilidades existentes si aplican. No des por hecho que hay un Page Object, fixture o `DataReader` disponible; créalo solo si aporta reutilización a los escenarios solicitados.
-- Para datos de prueba, aprovecha Faker o las dependencias de lectura de archivos instaladas. No hardcodees datos efímeros dentro de los tests.
-- No asumas mensajes de error, códigos, etiquetas, campos, estados ni resultados que no estén descritos aquí o comprobados en la aplicación. Verifica el resultado que la UI realmente presenta.
-- Las operaciones financieras y administrativas modifican datos. No las confirmes en una instancia compartida: ejecútalas solo en un entorno desechable/restaurable y con datos controlados. En caso contrario, limita la prueba a la visualización, validación o previsualización.
+- Create web tests under `tests/web/` using `@playwright/test`.
+- Use the full login URL above or configure a reusable `baseURL`; do not invent an alternative URL.
+- Use accessible Playwright locators (`getByRole`, `getByLabel`, etc.) with the UI's actual Spanish names.
+- Keep each test independent: sign in or out within the test and do not rely on execution order.
+- If a test uses shared data, do not run it in parallel when that could affect another test.
+- Reuse existing utilities where appropriate. Do not assume a Page Object, fixture, or `DataReader` exists; create one only when it provides reuse for the requested scenarios.
+- Use Faker or installed file-reading dependencies for test data. Do not hardcode transient data in tests.
+- Do not assume error messages, status codes, labels, fields, states, or results that are not stated here or verified in the application. Check the result the UI actually presents.
+- Financial and administrative operations modify data. Do not confirm them on a shared instance: run them only in a disposable/restorable environment with controlled data. Otherwise, limit tests to viewing, validation, or previewing.
 
 ---
 
-# Escenarios
+# Scenarios
 
-## 1. Inicio de sesión válido como client
+## 1. Successful Client sign-in
 
-1. Abrir `http://localhost:3001/angelfire/login.html`.
-2. Leer `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` y `ANGELFIRE_CLIENT_PIN` desde el entorno y completar los campos.
-3. Pulsar **Ingresar**.
-4. Verificar que se abre el panel (`/angelfire/dashboard.html`).
-5. Verificar la identidad y el rol que muestra realmente la aplicación.
-6. Verificar que están disponibles las funciones de cliente que la UI presenta.
-7. No validar saldos, movimientos ni datos variables fijos.
+1. Open `http://localhost:3001/angelfire/login.html`.
+2. Read `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` and `ANGELFIRE_CLIENT_PIN` from the environment and fill in the fields.
+3. Click **Ingresar**.
+4. Verify that the dashboard opens (`/angelfire/dashboard.html`).
+5. Verify the identity and role actually displayed by the application.
+6. Verify that the Client functions presented by the UI are available.
+7. Do not assert fixed balances, transactions, or other variable data.
 
-**Resultado esperado:** se autentica la cuenta Client y se presenta su panel.
+**Expected result:** The Client account is authenticated and its dashboard is displayed.
 
-## 2. Inicio de sesión válido como admin
+## 2. Successful Admin sign-in
 
-1. Abrir la página de login.
-2. Leer `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` y `ANGELFIRE_ADMIN_PIN` desde el entorno y completar los campos.
-3. Si la UI ofrece un acceso administrativo separado, seleccionarlo según el control real.
-4. Verificar que la autenticación termina en el panel y muestra la identidad y el rol observados.
-5. Verificar qué secciones administrativas están habilitadas, sin asumir nombres no comprobados.
+1. Open the login page.
+2. Read `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` and `ANGELFIRE_ADMIN_PIN` from the environment and fill in the fields.
+3. If the UI offers a separate administrative access option, select it using the actual control.
+4. Verify that authentication ends on the dashboard and displays the observed identity and role.
+5. Verify which administrative sections are enabled without assuming unobserved names.
 
-**Resultado esperado:** se autentica el admin y se habilitan sus secciones administrativas.
+**Expected result:** The Admin is authenticated and the applicable administrative sections are enabled.
 
-## 3. Inicio de sesión válido como cashier
+## 3. Successful Cashier sign-in
 
-1. Abrir la página de login.
-2. Leer `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` y `ANGELFIRE_CASHIER_PIN` desde el entorno y completar los campos.
-3. Iniciar sesión usando los controles reales de la UI.
-4. Verificar panel, identidad y rol observados.
-5. Identificar las funciones de caja que la UI habilita.
-6. Verificar que no se presentan como disponibles funciones de cliente o administración que el rol no tenga.
+1. Open the login page.
+2. Read `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` and `ANGELFIRE_CASHIER_PIN` from the environment and fill in the fields.
+3. Sign in using the UI's actual controls.
+4. Verify the dashboard, identity, and observed role.
+5. Identify the cashier functions enabled by the UI.
+6. Verify that Client or administrative functions unavailable to this role are not presented as available.
 
-**Resultado esperado:** se autentica Cashier y la UI refleja los permisos observados para ese rol.
+**Expected result:** The Cashier is authenticated and the UI reflects the observed permissions for that role.
 
-## 4. Inicio de sesión válido como customer-service
+## 4. Successful Customer-service sign-in
 
-1. Abrir la página de login.
-2. Leer `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` y `ANGELFIRE_CUSTOMER_SERVICE_PIN` desde el entorno y completar los campos.
-3. Iniciar sesión usando los controles reales de la UI.
-4. Verificar panel, identidad y rol observados.
-5. Identificar las funciones de atención al cliente que la UI habilita; no asumir que puede operar cuentas o transacciones.
-6. Verificar que no se presentan como disponibles funciones de administración o caja que el rol no tenga.
+1. Open the login page.
+2. Read `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` and `ANGELFIRE_CUSTOMER_SERVICE_PIN` from the environment and fill in the fields.
+3. Sign in using the UI's actual controls.
+4. Verify the dashboard, identity, and observed role.
+5. Identify the customer-service functions enabled by the UI; do not assume this role can operate accounts or transactions.
+6. Verify that administrative or cashier functions unavailable to this role are not presented as available.
 
-**Resultado esperado:** se autentica Customer-service y la UI refleja los permisos observados para ese rol.
+**Expected result:** Customer service is authenticated and the UI reflects the observed permissions for that role.
 
-## 5. Inicio de sesión inválido
+## 5. Invalid sign-in
 
-1. Abrir la página de login.
-2. Usar un PIN incorrecto para una cuenta conocida o un número de cuenta no válido.
-3. Pulsar **Ingresar**.
-4. Verificar que no se abre el panel autenticado.
-5. Verificar que la UI indica el fallo de autenticación, usando el mensaje real mostrado por la aplicación.
+1. Open the login page.
+2. Use an incorrect PIN for a known account or an invalid account number.
+3. Click **Ingresar**.
+4. Verify that the authenticated dashboard does not open.
+5. Verify that the UI indicates an authentication failure using the actual message displayed by the application.
 
-**Resultado esperado:** se rechazan las credenciales y la sesión no queda autenticada.
+**Expected result:** The credentials are rejected and the session is not authenticated.
 
-## 6. Validación de campos vacíos
+## 6. Empty-field validation
 
-1. Abrir la página de login y dejar vacíos el número de cuenta y el PIN.
-2. Pulsar **Ingresar**.
-3. Verificar el comportamiento real de validación del navegador o de la aplicación.
-4. Verificar que no se autentica al usuario.
+1. Open the login page and leave both the account number and PIN empty.
+2. Click **Ingresar**.
+3. Verify the actual browser or application validation behavior.
+4. Verify that the user is not authenticated.
 
-Repetir con solo el número de cuenta vacío y con solo el PIN vacío, si la aplicación permite enviar cada caso.
+Repeat with only the account number empty and only the PIN empty, if the application allows each case to be submitted.
 
-**Resultado esperado:** los datos incompletos no permiten iniciar sesión; no sustituir campos vacíos por valores de relleno.
+**Expected result:** Incomplete input does not allow sign-in; do not replace empty fields with filler values.
 
-## 7. Mostrar y ocultar el PIN
+## 7. Show and hide the PIN
 
-1. Abrir la página de login y escribir un PIN de prueba.
-2. Pulsar **Ver PIN**.
-3. Verificar que el campo deja de ocultar el valor.
-4. Volver a pulsar el control.
-5. Verificar que el PIN vuelve a ocultarse y que el valor del campo no cambió.
+1. Open the login page and enter a test PIN.
+2. Click **Ver PIN**.
+3. Verify that the field no longer masks the value.
+4. Click the control again.
+5. Verify that the PIN is masked again and its value has not changed.
 
-**Resultado esperado:** el control alterna la visibilidad sin alterar el PIN.
+**Expected result:** The control toggles visibility without changing the PIN.
 
-## 8. Asistente de registro
+## 8. Registration wizard
 
-1. Abrir la página de login y pulsar **No tengo cuenta, registrarme**.
-2. Verificar que aparece el asistente de registro con los pasos **Datos personales**, **Domicilio** y **Confirmacion**.
-3. Verificar los campos visibles del paso actual; en datos personales se incluyen nombre, apellido, correo, teléfono, fecha de nacimiento y PIN de 4 dígitos.
-4. Verificar que el PIN puede mostrarse u ocultarse.
-5. Avanzar entre pasos con datos válidos y comprobar la navegación y validación observadas.
-6. Para probar el registro completo, generar datos únicos y confirmar la operación solo en un entorno de prueba aislado. Verificar la confirmación y el `account_number` que la aplicación entregue; no asumir que el número generado es fijo.
+1. Open the login page and click **No tengo cuenta, registrarme**.
+2. Verify that the registration wizard shows the steps **Datos personales**, **Domicilio**, and **Confirmacion**.
+3. Verify the visible fields in the current step; personal details include first name, last name, email, phone, date of birth, and a four-digit PIN.
+4. Verify that the PIN can be shown and hidden.
+5. Advance through the steps with valid data and verify the observed navigation and validation.
+6. To test full registration, generate unique data and confirm the operation only in an isolated test environment. Verify the confirmation and the `account_number` returned by the application; do not assume the generated number is fixed.
 
-**Resultado esperado:** el asistente presenta sus tres pasos y valida cada etapa; el alta completa se prueba únicamente cuando es seguro crear datos persistentes.
+**Expected result:** The wizard presents all three steps and validates each one; full account creation is tested only when creating persistent data is safe.
 
-## 9. Cierre de sesión y acceso protegido
+## 9. Sign-out and protected access
 
-1. Ejecutar el escenario para cada rol con credenciales configuradas externamente.
-2. Pulsar **Cerrar sesion** desde el panel.
-3. Verificar la navegación de salida que realiza la aplicación.
-4. Volver a abrir `/angelfire/dashboard.html` sin autenticación.
-5. Verificar que el usuario no puede continuar en el panel y que la aplicación lo dirige a la pantalla de acceso o presenta el control de acceso correspondiente.
+1. Run the scenario for each role with credentials configured externally.
+2. Click **Cerrar sesion** from the dashboard.
+3. Verify the sign-out navigation performed by the application.
+4. Reopen `/angelfire/dashboard.html` without authentication.
+5. Verify that the user cannot continue in the dashboard and that the application redirects to the access screen or presents the corresponding access control.
 
-**Resultado esperado:** la sesión se cierra y el panel requiere autenticación.
+**Expected result:** The session ends and the dashboard requires authentication.
 
-## 10. Consulta del panel Client
+## 10. Client dashboard
 
-1. Iniciar sesión como Client usando `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` y `ANGELFIRE_CLIENT_PIN`.
-2. Verificar que se identifica la cuenta y el usuario de la sesión.
-3. Verificar que se muestran las áreas disponibles en el panel, como saldo actual, estado/plan de pagos del préstamo y movimientos de cuenta, cuando los datos estén presentes.
-4. Verificar la tabla de cuotas y su paginación (opciones de 10, 20 y 50 filas), si la tabla contiene registros.
-5. No validar cantidades o filas fijas: pueden cambiar entre ejecuciones.
+1. Sign in as Client using `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` and `ANGELFIRE_CLIENT_PIN`.
+2. Verify that the account and session user are identified.
+3. Verify that the available dashboard areas are displayed, such as current balance, loan/payment-plan status, and account transactions when data is present.
+4. If the installment table contains records, verify its pagination options (10, 20, and 50 rows).
+5. Do not assert fixed amounts or row counts; they may change between runs.
 
-**Resultado esperado:** el panel muestra información del Client y las tablas/controles disponibles sin errores.
+**Expected result:** The dashboard displays Client information and available tables/controls without errors.
 
-## 11. Formularios de operaciones del Client (solo entorno aislado)
+## 11. Client operation forms (isolated environment only)
 
-El panel Client puede incluir formularios para retiros, pagos de servicios, transferencias y pagos de préstamos. Confirma los controles disponibles en la UI.
+The Client dashboard may include forms for withdrawals, service payments, transfers, and loan payments. Confirm which controls are available in the UI.
 
-En un entorno desechable/restaurable:
+In a disposable/restorable environment:
 
-1. Verificar que los formularios y controles disponibles se muestran al Client.
-2. Comprobar validaciones con datos vacíos, inválidos o importes fuera de los límites que la UI indique.
-3. Si se prueba una operación exitosa, usar datos preparados para la prueba y verificar el resultado mostrado y el cambio esperado en el panel o los movimientos.
+1. Verify that the available forms and controls are shown to the Client.
+2. Check validation with empty or invalid data, or amounts outside the limits indicated by the UI.
+3. If testing a successful operation, use data prepared for the test and verify the displayed result and the expected change in the dashboard or transactions.
 
-En un entorno compartido, no enviar ni confirmar retiros, pagos, transferencias ni pagos de préstamos. Limitarse a verificar la UI y sus validaciones no mutantes.
+On a shared environment, do not submit or confirm withdrawals, payments, transfers, or loan payments. Limit the test to viewing the UI and non-mutating validation.
 
-**Resultado esperado:** cada operación valida la entrada y, solo en entorno aislado, refleja correctamente el resultado de la operación.
+**Expected result:** Each operation validates its input and, only in an isolated environment, reflects the operation correctly.
 
-## 12. Matriz de acceso por rol
+## 12. Role access matrix
 
-Ejecutar pruebas independientes para Admin, Cashier, Customer-service y Client, cada una con su cuenta y PIN configurado fuera del repositorio.
+Run independent tests for Admin, Cashier, Customer service, and Client, each using its account and PIN configured outside the repository.
 
-1. Tras cada login, registrar el rol, secciones y acciones visibles en la UI.
-2. Comparar permisos observados entre roles; no asumir que nombres de páginas o controles existen.
-3. Cuando la aplicación permita navegar directamente a una sección restringida, comprobar el control de acceso sin ejecutar acciones mutantes.
-4. Verificar que un rol no autorizado no puede abrir la sección ni completar una acción, según la respuesta real de la UI.
-5. No crear, bloquear, desbloquear, desactivar ni eliminar usuarios; tampoco originar, cancelar ni pagar préstamos en una instancia compartida.
+1. After each sign-in, record the role, sections, and actions visible in the UI.
+2. Compare the observed permissions across roles; do not assume page or control names exist.
+3. When the application allows direct navigation to a restricted section, verify access control without performing mutating actions.
+4. Verify that an unauthorized role cannot open the section or complete an action, according to the actual UI response.
+5. Do not create, block, unblock, deactivate, or delete users; do not originate, cancel, or pay loans on a shared instance.
 
-**Resultado esperado:** la disponibilidad de funciones corresponde al rol; las acciones administrativas no se ejecutan en datos compartidos.
+**Expected result:** Available functions match the observed role; administrative actions are not performed on shared data.
 
-## 13. Funciones de caja (solo entorno aislado)
+## 13. Cashier functions (isolated environment only)
 
-1. Iniciar sesión como Cashier usando `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` y `ANGELFIRE_CASHIER_PIN`.
-2. Verificar los formularios o vistas de caja que existan en la UI.
-3. Probar validación de campos vacíos e importes inválidos sin confirmar operaciones.
-4. Probar depósitos o retiros solo en un entorno desechable/restaurable, con datos preparados y limpieza autorizada.
-5. Verificar el resultado visible y los cambios asociados, sin exponer datos sensibles.
+1. Sign in as Cashier using `ANGELFIRE_CASHIER_ACCOUNT_NUMBER` and `ANGELFIRE_CASHIER_PIN`.
+2. Verify the cashier forms or views that exist in the UI.
+3. Test empty-field and invalid-amount validation without confirming operations.
+4. Test deposits or withdrawals only in a disposable/restorable environment, using prepared data and authorized cleanup.
+5. Verify the visible result and related changes without exposing sensitive data.
 
-En un entorno compartido, no confirmar depósitos ni retiros.
+On a shared environment, do not confirm deposits or withdrawals.
 
-**Resultado esperado:** la UI aplica validaciones y permisos observados; las operaciones mutantes solo corren en entorno aislado.
+**Expected result:** The UI applies the observed validations and permissions; mutating operations run only in an isolated environment.
 
-## 14. Funciones de atención al cliente
+## 14. Customer-service functions
 
-1. Iniciar sesión como Customer-service usando `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` y `ANGELFIRE_CUSTOMER_SERVICE_PIN`.
-2. Verificar las vistas y funciones de atención que realmente aparecen.
-3. Si la UI ofrece búsqueda o consulta de clientes, probar solo consultas de lectura con datos autorizados.
-4. Verificar que no se modifican datos ni se ejecutan transacciones.
-5. Comparar acceso con Client, Cashier y Admin, sin inferir permisos por el nombre del rol.
+1. Sign in as Customer service using `ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER` and `ANGELFIRE_CUSTOMER_SERVICE_PIN`.
+2. Verify the views and service functions that actually appear.
+3. If the UI offers customer search or lookup, perform only read-only queries using authorized data.
+4. Verify that no data is modified and no transactions are executed.
+5. Compare access with Client, Cashier, and Admin; do not infer permissions from the role name.
 
-**Resultado esperado:** las funciones observadas para atención al cliente se muestran y respetan el acceso real del rol.
+**Expected result:** The observed customer-service functions are displayed and respect actual role-based access.
 
-## 15. Inicio de sesión basado en datos externos
+## 15. Data-driven sign-in
 
-Leer los casos de login desde uno de estos archivos existentes:
+Read sign-in cases from one of these existing files:
 
 - `testdata/angelfire_logindata.csv`
 - `testdata/angelfire_logindata.json`
 - `testdata/angelfire_logindata.xlsx`
 
-Cada fila debe tener:
+Each row must contain:
 
-- `testName` (opcional en CSV si se usa como título)
+- `testName` (optional in CSV if it is used as the test title)
 - `accountNumber`
-- `pin` obtenido desde variables de entorno para cuentas válidas
-- `expected` (`success` o `failure`)
+- `pin`, sourced from environment variables for valid accounts
+- `expected` (`success` or `failure`)
 
-1. Crear una prueba independiente por fila.
-2. Para casos exitosos, usar solo las cuentas de prueba indicadas en este prompt y validar el rol observado.
-3. Para casos inválidos, verificar que no se autentica y que la UI informa el fallo real.
-4. Si `accountNumber` o `pin` está vacío o contiene solo espacios, conservarlo así y validar el comportamiento real; no insertar datos de relleno.
-5. No considerar válidos otros números presentes en los archivos solo porque estén etiquetados como `success`.
-6. No incluir el PIN en nombres de pruebas, logs o reportes.
+1. Create an independent test for each row.
+2. For successful cases, use only the test accounts listed in this prompt and verify the observed role.
+3. For invalid cases, verify that authentication does not occur and the UI reports the actual failure.
+4. If `accountNumber` or `pin` is empty or contains only whitespace, preserve it and verify the actual behavior; do not insert filler data.
+5. Do not treat other account numbers in the files as valid just because they are labeled `success`.
+6. Do not include PINs in test names, logs, or reports.
 
-**Resultado esperado:** cada fila produce un caso independiente cuyo resultado concuerda con la aplicación y el valor `expected`.
+**Expected result:** Each row produces an independent case whose result matches the application and the `expected` value.
 
-## 16. Contenido público y tablas web
+## 16. Public content and web tables
 
-1. Abrir la página de login.
-2. Verificar la tabla estática de tipos de cuenta y sus columnas: tipo, mantenimiento, transferencias y atención.
-3. Verificar que aparecen los tipos Básica, Digital y Premium.
-4. Verificar que el selector de idioma ofrece Español, English y Português.
-5. Verificar solo el cambio de idioma que realmente implemente la UI; no asumir traducciones o persistencia no comprobadas.
+1. Open the login page.
+2. Verify the static account-type table and its columns: type, maintenance, transfers, and support.
+3. Verify that the account types Básica, Digital, and Premium appear.
+4. Verify that the language selector offers Español, English, and Português.
+5. Verify only language changes actually implemented by the UI; do not assume translations or persistence that have not been checked.
 
-**Resultado esperado:** el contenido público y las opciones de idioma se presentan correctamente.
+**Expected result:** Public content and language options are displayed correctly.
 
-## 17. Gestión de contactos de Client (solo entorno aislado)
+## 17. Client contact management (isolated environment only)
 
-1. Iniciar sesión como Client usando `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` y `ANGELFIRE_CLIENT_PIN`.
-2. Verificar si la sección de contactos está disponible para este rol.
-3. En entorno aislado, agregar un contacto de prueba con datos sintéticos.
-4. Verificar que aparece en la lista y eliminar solo ese contacto de prueba.
-5. Confirmar que desaparece tras eliminarlo.
-6. En entorno compartido, limitarse a lectura y validación de controles; no agregar ni eliminar contactos.
+1. Sign in as Client using `ANGELFIRE_CLIENT_ACCOUNT_NUMBER` and `ANGELFIRE_CLIENT_PIN`.
+2. Verify whether the contacts section is available to this role.
+3. In an isolated environment, add a synthetic test contact.
+4. Verify that it appears in the list and delete only that test contact.
+5. Confirm that it disappears after deletion.
+6. On a shared environment, limit testing to reading and validating controls; do not add or delete contacts.
 
-**Resultado esperado:** la gestión disponible respeta el rol; los cambios se limitan a datos descartables.
+**Expected result:** Available contact management respects the role; changes are limited to disposable data.
 
-## 18. Ciclo de vida de usuario Customer (solo entorno aislado)
+## 18. Customer user lifecycle (isolated environment only)
 
-Ejecutar este escenario únicamente en un entorno desechable/restaurable con autorización para crear y eliminar usuarios. En un entorno compartido, omitirlo sin realizar cambios.
+Run this scenario only in a disposable/restorable environment with authorization to create and delete users. On a shared environment, skip it without making changes.
 
-Antes de ejecutar la prueba, configurar `ANGELFIRE_TEST_ENV_ISOLATED=true` y `ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED=true` únicamente para el entorno aislado autorizado. Sin ambas variables, la prueba debe omitirse.
+Before running the test, set `ANGELFIRE_TEST_ENV_ISOLATED=true` and `ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED=true` only for the authorized isolated environment. The test must be skipped unless both variables are set.
 
-1. Iniciar sesión como Admin usando `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` y `ANGELFIRE_ADMIN_PIN`.
-2. Inspeccionar la UI y confirmar que ofrece la creación de usuarios y un rol de cliente (`Customer` o el equivalente que la UI realmente presente). No asumir nombres de controles ni permisos.
-3. Si la UI no permite crear ese tipo de usuario, detener el escenario sin intentar otra vía.
-4. Generar datos sintéticos únicos y un PIN de prueba. Crear un único usuario y conservar su número de cuenta y PIN solo en memoria para esta ejecución.
-5. Verificar en la UI que el usuario creado aparece con el rol de cliente observado.
-6. Cerrar la sesión Admin mediante el control real de la UI y verificar que la sesión terminó.
-7. Iniciar sesión con el número de cuenta y PIN recién creados. Verificar que abre el panel y muestra el rol de cliente observado.
-8. Cerrar la sesión del usuario mediante el control real de la UI y verificar que ya no puede acceder al panel autenticado.
-9. Iniciar sesión nuevamente como Admin. Buscar el usuario por el número de cuenta generado y verificar que es el registro creado por este caso.
-10. Eliminar únicamente ese usuario con la función real de la UI y verificar que la aplicación confirma la eliminación o que el registro ya no aparece.
-11. Si falla cualquier paso después de crear el usuario, intentar eliminar en la limpieza final únicamente ese mismo registro. No eliminar usuarios si su identidad no coincide exactamente.
-12. No incluir nombres, números de cuenta ni PIN en logs, títulos, capturas ni reportes.
+1. Sign in as Admin using `ANGELFIRE_ADMIN_ACCOUNT_NUMBER` and `ANGELFIRE_ADMIN_PIN`.
+2. Inspect the UI and confirm that it offers user creation and a customer role (`Customer` or the equivalent actually shown by the UI). Do not assume control names or permissions.
+3. If the UI does not allow this type of user to be created, stop the scenario without trying another approach.
+4. Generate unique synthetic data and a test PIN. Create exactly one user and keep its account number and PIN in memory only for this run.
+5. Verify in the UI that the created user appears with the observed customer role.
+6. Sign out the Admin using the actual UI control and verify that the session ended.
+7. Sign in with the newly created account number and PIN. Verify that the dashboard opens and displays the observed customer role.
+8. Sign out the user using the actual UI control and verify that the authenticated dashboard is no longer accessible.
+9. Sign in as Admin again. Search for the user by its generated account number and verify that this is the record created by this test.
+10. Delete only that user with the actual UI function and verify that the application confirms deletion or that the record no longer appears.
+11. If any step fails after user creation, attempt to delete only that same record in final cleanup. Do not delete a user unless its identity matches exactly.
+12. Do not include names, account numbers, or PINs in logs, titles, screenshots, or reports.
 
-**Resultado esperado:** el usuario Customer de prueba puede iniciar y cerrar sesión; Admin elimina el mismo usuario al final, incluso durante la limpieza tras un fallo, sin alterar otros registros.
+**Expected result:** The test Customer can sign in and out; Admin deletes the same user at the end, including during failure cleanup, without altering other records.
