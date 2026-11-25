@@ -20,6 +20,7 @@ test.use({
   video: 'off',
   trace: 'off',
 });
+test.describe.configure({ mode: 'serial' });
 
 const userMutationAuthorized = (
   process.env.ANGELFIRE_TEST_ENV_ISOLATED === 'true'

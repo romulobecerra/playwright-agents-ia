@@ -139,6 +139,7 @@ export class AdminUsersPage {
     if (!response.ok()) {
       throw new Error(`Admin user refresh failed with HTTP ${response.status()}.`);
     }
+    await this.waitForAdminTableSettled();
   }
 
   /**
@@ -168,6 +169,7 @@ export class AdminUsersPage {
     await this.page.waitForFunction(() => (
       document.getElementById('adminUsersPageInfo')?.textContent?.split('/')[0]?.trim() === '1'
     ));
+    await this.waitForAdminTableSettled();
   }
 
   /**
@@ -368,6 +370,17 @@ export class AdminUsersPage {
         ?.trim();
       return currentPage === String(expectedPage);
     }, pageNumber);
+    await this.waitForAdminTableSettled();
+  }
+
+  private async waitForAdminTableSettled(): Promise<void> {
+    await this.usersTable.waitFor({ state: 'visible' });
+    await this.usersPageInfo.waitFor({ state: 'visible' });
+    await this.page.waitForFunction(() => {
+      const pageInfo = document.getElementById('adminUsersPageInfo')?.textContent;
+      const table = document.querySelector('section.panel.table-panel table');
+      return Boolean(pageInfo?.includes('/')) && Boolean(table?.querySelector('tbody'));
+    });
   }
 
   private async getUsersPageInfo(): Promise<{ currentPage: number; totalPages: number }> {
