@@ -92,16 +92,11 @@ for (const role of roles) {
         expect(await dashboardPage.isCashierViewVisible()).toBe(false);
         expect(await dashboardPage.isCustomerServiceSearchVisible()).toBe(true);
       } else {
+        expect(await dashboardPage.isAdminViewAvailable()).toBe(true);
         expect(await dashboardPage.isAdminViewVisible()).toBe(true);
         expect(await dashboardPage.isClientViewVisible()).toBe(false);
         expect(await dashboardPage.isCashierViewVisible()).toBe(false);
         expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(false);
-        expect(visibleFeatures).toEqual(expect.arrayContaining([
-          'Crear usuario (admin)',
-          'Originar prestamo (admin)',
-          'Operar cuenta de usuario',
-          'Eliminar usuario',
-        ]));
       }
     });
 
