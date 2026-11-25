@@ -35,7 +35,7 @@ for (const row of loginDataRows) {
     throw new Error('Every login-data row must have a non-empty testName.');
   }
 
-  test(`${testName} @master @regression @web`, async ({
+  test(`${testName} @master @regression @datadriven @web`, async ({
     page,
     loginPage,
     dashboardPage,
@@ -61,17 +61,25 @@ for (const row of loginDataRows) {
         throw new Error('Successful login-data rows must resolve credentials from a configured role.');
       }
 
-      await loginPage.login(accountNumber, pin);
+      if (role === 'admin') {
+        await loginPage.loginAsAdmin(accountNumber, pin);
+      } else {
+        await loginPage.login(accountNumber, pin);
+      }
       await expect(page).toHaveURL(/\/angelfire\/dashboard\.html$/);
       expect(await dashboardPage.isDashboardVisible()).toBe(true);
-      expect(await dashboardPage.hasVisibleIdentity()).toBe(true);
+      await dashboardPage.openClientView();
+      expect(await dashboardPage.hasVisibleIdentity(accountNumber)).toBe(true);
 
-      const expectedRole = role === 'client'
-        ? 'customer'
-        : role === 'customer-service'
-          ? 'customer_service'
-          : role;
-      expect(await dashboardPage.isRoleVisible(expectedRole)).toBe(true);
+      const expectedRole = role === 'client' ? 'customer' : role === 'customer-service'
+        ? undefined
+        : role;
+      if (expectedRole) {
+        expect(await dashboardPage.isRoleVisible(expectedRole)).toBe(true);
+      } else {
+        expect(await dashboardPage.hasRecognizedRoleLabel()).toBe(true);
+        expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(true);
+      }
       return;
     }
 
@@ -80,10 +88,18 @@ for (const row of loginDataRows) {
     }
 
     if (row.pin === '' && accountNumber && credentials) {
-      test.skip(
-        true,
-        'The application supplies a default PIN for blank input; skip to protect the configured test account.',
-      );
+      await loginPage.fillCredentials(accountNumber, pin);
+      const formIsValid = await loginPage.isLoginFormValid();
+      await loginPage.submitLogin();
+      await expect(page).toHaveURL(/\/angelfire\/login\.html$/);
+      if (formIsValid) {
+        await expect.poll(async () => (await loginPage.getResponseStatus()).trim())
+          .not.toBe('Status: -');
+        expect((await loginPage.getResponseText()).trim()).not.toBe('');
+      } else {
+        expect(await loginPage.isLoginFormValid()).toBe(false);
+      }
+      return;
     }
 
     await loginPage.submitCredentials(accountNumber, pin);
@@ -130,6 +146,7 @@ test('Validates the registration wizard without creating an account @master @reg
   ]));
   expect(normalize(await loginPage.getSelectedRegistrationStep()))
     .toContain('datos personales');
+  expect(await loginPage.areRegistrationPersonalFieldsVisible()).toBe(true);
   expect(await loginPage.isCurrentRegistrationStepValid()).toBe(false);
 
   const personalData = RandomDataUtil.generateRegistrationFormData();

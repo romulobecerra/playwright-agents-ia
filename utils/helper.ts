@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+import { loadEnvironment } from './loadEnvironment';
 
 export class Helper {
   static getLoginDetails(
@@ -7,7 +7,7 @@ export class Helper {
     accountNumber: string;
     pin: string;
   } {
-    dotenv.config();
+    loadEnvironment();
 
     const roleName = role.toUpperCase().replace(/-/g, '_');
     const accountVariable = `ANGELFIRE_${roleName}_ACCOUNT_NUMBER`;

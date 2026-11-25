@@ -1,12 +1,12 @@
-import dotenv from 'dotenv';
 import { test as base, expect } from '@playwright/test';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
 import { ClientOperationsPage } from '../pages/ClientOperationsPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
 import { autoAcceptDialogs as registerDialogHandler } from '../utils/dialogHandler';
+import { loadEnvironment } from '../utils/loadEnvironment';
 
-dotenv.config();
+loadEnvironment();
 
 const APP_URL = process.env.WEB_APP_URL?.trim()
   || 'http://localhost:3001/angelfire/login.html';

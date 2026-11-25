@@ -1,8 +1,8 @@
-import dotenv from 'dotenv';
 import mysql from 'mysql2/promise';
+import { loadEnvironment } from './loadEnvironment';
 
 export async function executeQuery(sql: string, params: unknown[] = []) {
-  dotenv.config();
+  loadEnvironment();
 
   const host = getRequiredEnvironmentVariable('DB_HOST');
   const user = getRequiredEnvironmentVariable('DB_USER');

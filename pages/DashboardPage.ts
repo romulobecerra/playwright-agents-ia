@@ -9,8 +9,8 @@ export class DashboardPage {
   private readonly visibleFeatures: Locator;
   private readonly logoutButton: Locator;
   private readonly roleLabel: Locator;
-  private readonly headerUserName: Locator;
-  private readonly headerAccountNumber: Locator;
+  private readonly accountNumberValue: Locator;
+  private readonly userNameValue: Locator;
   private readonly clientView: Locator;
   private readonly adminView: Locator;
   private readonly cashierView: Locator;
@@ -19,7 +19,12 @@ export class DashboardPage {
   private readonly customerServiceSearchForm: Locator;
   private readonly pendingPageSize: Locator;
   private readonly transactionPageSize: Locator;
-  private readonly cashierForms: Locator;
+  private readonly clientViewButton: Locator;
+  private readonly cashierOperationsButton: Locator;
+  private readonly cashierOperationsForm: Locator;
+  private readonly cashierAccountNumberInput: Locator;
+  private readonly cashierFindAccountButton: Locator;
+  private readonly cashierOperationAmount: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -30,8 +35,8 @@ export class DashboardPage {
     );
     this.logoutButton = page.getByRole('button', { name: 'Cerrar sesion', exact: true });
     this.roleLabel = page.locator('#statusRole');
-    this.headerUserName = page.locator('#headerUserName');
-    this.headerAccountNumber = page.locator('#headerAccountNumber');
+    this.accountNumberValue = page.locator('#accountNumberValue');
+    this.userNameValue = page.locator('#userNameValue');
     this.clientView = page.locator('#clientView');
     this.adminView = page.locator('#adminView');
     this.cashierView = page.locator('#cashierView');
@@ -40,9 +45,18 @@ export class DashboardPage {
     this.customerServiceSearchForm = page.locator('#customerServiceSearchForm');
     this.pendingPageSize = page.locator('#pendingInstallmentsPerPage');
     this.transactionPageSize = page.locator('#txPerPage');
-    this.cashierForms = page.locator(
-      '#cashOpenForm, #cashReconciliationForm, #cashCloseForm',
-    );
+    this.clientViewButton = page.getByRole('button', { name: 'Vista cliente', exact: true });
+    this.cashierOperationsButton = page.getByRole('button', {
+      name: 'Operar cuenta de usuario',
+      exact: true,
+    });
+    this.cashierOperationsForm = page.locator('#adminAccountOpsForm');
+    this.cashierAccountNumberInput = page.locator('#adminTargetAccountId');
+    this.cashierFindAccountButton = page.getByRole('button', {
+      name: 'Buscar cuenta',
+      exact: true,
+    });
+    this.cashierOperationAmount = page.locator('#adminTargetAmount');
   }
 
   /**
@@ -95,6 +109,16 @@ export class DashboardPage {
   }
 
   /**
+   * Checks that the dashboard displays a role value instead of a missing-value marker.
+   * @returns Promise<boolean> - true if a role value is displayed
+   */
+  async hasRecognizedRoleLabel(): Promise<boolean> {
+    const label = await this.roleLabel.innerText();
+    const value = label.replace(/^[^:]*:\s*/, '').trim().toLowerCase();
+    return Boolean(value && !['null', 'undefined', '-'].includes(value));
+  }
+
+  /**
    * Returns the role label shown by the dashboard.
    * @returns Promise<string> - displayed role label
    */
@@ -103,17 +127,25 @@ export class DashboardPage {
   }
 
   /**
-   * Checks that both session identity fields contain visible values.
-   * @returns Promise<boolean> - true if user and account identities are present
+   * Checks that the authenticated account number and user name are visible.
+   * @param expectedAccountNumber - Account number read from the configured test account
+   * @returns Promise<boolean> - true if both identity fields match the session
    */
-  async hasVisibleIdentity(): Promise<boolean> {
-    return Promise.all([
-      this.headerUserName.innerText(),
-      this.headerAccountNumber.innerText(),
-    ]).then(([userName, accountNumber]) => (
-      Boolean(userName.trim() && userName.trim() !== '-'
-        && accountNumber.trim() && accountNumber.trim() !== '-')
-    ));
+  async hasVisibleIdentity(expectedAccountNumber: string): Promise<boolean> {
+    const [accountNumberVisible, userNameVisible] = await Promise.all([
+      this.accountNumberValue.isVisible(),
+      this.userNameValue.isVisible(),
+    ]);
+    if (!accountNumberVisible || !userNameVisible) {
+      return false;
+    }
+
+    const [accountNumber, userName] = await Promise.all([
+      this.accountNumberValue.innerText(),
+      this.userNameValue.innerText(),
+    ]);
+    return accountNumber.trim() === expectedAccountNumber.trim()
+      && Boolean(userName.trim() && userName.trim() !== '-');
   }
 
   /**
@@ -194,13 +226,75 @@ export class DashboardPage {
   }
 
   /**
-   * Returns native validity for the three Cashier forms without submitting them.
-   * @returns Promise<boolean[]> - validity state for each Cashier form
+   * Checks native validity for the Cashier account-operation form without submitting it.
+   * @returns Promise<boolean> - true if every required form field is valid
    */
-  async getCashierFormsValidity(): Promise<boolean[]> {
-    return this.cashierForms.evaluateAll(forms => (
-      forms.map(form => (form as HTMLFormElement).checkValidity())
-    ));
+  async isCashierAccountOperationFormValid(): Promise<boolean> {
+    return this.cashierOperationsForm.evaluate(
+      form => (form as HTMLFormElement).checkValidity(),
+    );
+  }
+
+  /**
+   * Opens the Cashier's account-operation form without submitting an operation.
+   */
+  async openCashierAccountOperations(): Promise<void> {
+    if (!(await this.cashierOperationsForm.isVisible())) {
+      await this.cashierOperationsButton.click();
+    }
+
+    await this.cashierOperationsForm.waitFor({ state: 'visible' });
+  }
+
+  /**
+   * Looks up an authorized test account so the amount field can be validated.
+   * @param accountNumber - Account number from the configured Client test account
+   */
+  async searchCashierTargetAccount(accountNumber: string): Promise<void> {
+    await this.cashierAccountNumberInput.fill(accountNumber);
+    const responsePromise = this.page.waitForResponse(response => {
+      const path = new URL(response.url()).pathname;
+      return response.request().method() === 'GET'
+        && path.startsWith('/api/v1/manager/accounts/')
+        && path.endsWith('/summary');
+    }, { timeout: 15_000 });
+
+    await this.cashierFindAccountButton.click();
+
+    const response = await responsePromise;
+    if (!response.ok()) {
+      throw new Error(`Cashier account lookup failed with HTTP ${response.status()}.`);
+    }
+  }
+
+  /**
+   * Checks whether the Cashier operation amount field is enabled for validation.
+   * @returns Promise<boolean> - true if a target account has been selected
+   */
+  async isCashierOperationAmountEnabled(): Promise<boolean> {
+    return this.cashierOperationAmount.isEnabled();
+  }
+
+  /**
+   * Checks whether a Cashier operation amount passes the form's native constraints.
+   * @param amount - Amount to validate without submitting the form
+   * @returns Promise<boolean> - true if the amount is valid
+   */
+  async isCashierOperationAmountValid(amount: string): Promise<boolean> {
+    await this.cashierOperationAmount.fill(amount);
+    return this.cashierOperationAmount.evaluate(
+      input => (input as HTMLInputElement).checkValidity(),
+    );
+  }
+
+  /**
+   * Switches to the Client view to verify the authenticated account identity.
+   */
+  async openClientView(): Promise<void> {
+    if (!(await this.clientView.isVisible())) {
+      await this.clientViewButton.click();
+    }
+    await this.clientView.waitFor({ state: 'visible' });
   }
 
   /**
