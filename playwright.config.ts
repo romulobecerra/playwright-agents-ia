@@ -1,4 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
+import { loadEnvironment } from './utils/loadEnvironment';
+
+loadEnvironment();
 
 /**
  * Read environment variables from file.
@@ -20,14 +23,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  /* Keep local browser concurrency bounded for the app's available resources. */
+  workers: process.env.CI ? 1 : 2,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
-    ['list'],     // Output results in a list format
-    ['html', { open: 'never', outputDir: 'reports' }] , //HTML report will be generated in the "playwright-report" directory
-    ['./utils/CustomReporter.ts'],    // Custom reporter
-    ['allure-playwright', { outputFolder: 'allure-results' }]  // Allure report will be generated in the "allure-results" directory
+    ['list'],
+    ['./utils/CustomReporter.ts'],
+    ['allure-playwright', { outputFolder: 'allure-results', detail: false }],
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {

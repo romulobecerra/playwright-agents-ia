@@ -1,5 +1,8 @@
 testName,accountNumber,pin,expected,role
 Valid client login,client,env,success,client
+Valid admin login,admin,env,success,admin
+Valid cashier login,cashier,env,success,cashier
+Valid customer-service login,customer-service,env,success,customer-service
 Invalid PIN,client,wrong,failure,client
 Empty account,,wrong,failure,client
 Missing PIN,client,,failure,client

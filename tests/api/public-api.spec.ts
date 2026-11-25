@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
-import dotenv from 'dotenv';
 import { Routes } from '../../api/endpoints/routes';
+import { loadEnvironment } from '../../utils/loadEnvironment';
 
-dotenv.config();
+loadEnvironment();
 
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 

@@ -9,7 +9,11 @@ node_modules/
 /custom-report/
 /allure-results/
 .playwright-mcp/
+.playwright-cli/
+/prompts/
 .env
+.env.*
+!.env.example
 .serena/project.local.yml
 
 /docs/RESUMEN-PROYECTO-v1.md

@@ -23,6 +23,8 @@ export class LoginPage {
   private readonly accountNumberInput: Locator;
   private readonly pinInput: Locator;
   private readonly submitButton: Locator;
+  private readonly adminAccessToggle: Locator;
+  private readonly adminSubmitButton: Locator;
   private readonly loginForm: Locator;
   private readonly responseStatus: Locator;
   private readonly responseBox: Locator;
@@ -40,6 +42,8 @@ export class LoginPage {
     this.accountNumberInput = page.getByRole('textbox', { name: 'Numero de cuenta' });
     this.pinInput = page.getByRole('textbox', { name: 'PIN' });
     this.submitButton = page.getByRole('button', { name: 'Ingresar' });
+    this.adminAccessToggle = page.getByText('Acceso para administradores', { exact: true });
+    this.adminSubmitButton = page.getByRole('button', { name: 'Ingresar admin', exact: true });
     this.loginForm = page.locator('#loginForm');
     this.responseStatus = page.locator('#responseStatus');
     this.responseBox = page.locator('#responseBox');
@@ -71,14 +75,45 @@ export class LoginPage {
   }
 
   /**
+   * Signs in through the administrative access control.
+   * @param accountNumber - Admin account number
+   * @param pin - Admin PIN
+   */
+  async loginAsAdmin(accountNumber: string, pin: string): Promise<void> {
+    await this.accountNumberInput.fill(accountNumber);
+    await this.pinInput.fill(pin);
+    await this.adminAccessToggle.click();
+    await Promise.all([
+      this.page.waitForURL('**/dashboard.html', { waitUntil: 'domcontentloaded' }),
+      this.adminSubmitButton.click(),
+    ]);
+  }
+
+  /**
+   * Fills the login fields without submitting them.
+   * @param accountNumber - Account number to enter
+   * @param pin - PIN to enter
+   */
+  async fillCredentials(accountNumber: string, pin: string): Promise<void> {
+    await this.accountNumberInput.fill(accountNumber);
+    await this.pinInput.fill(pin);
+  }
+
+  /**
+   * Submits the currently entered login fields.
+   */
+  async submitLogin(): Promise<void> {
+    await this.submitButton.click();
+  }
+
+  /**
    * Submits credentials without expecting successful navigation.
    * @param accountNumber - Account number to submit
    * @param pin - PIN to submit
    */
   async submitCredentials(accountNumber: string, pin: string): Promise<void> {
-    await this.accountNumberInput.fill(accountNumber);
-    await this.pinInput.fill(pin);
-    await this.submitButton.click();
+    await this.fillCredentials(accountNumber, pin);
+    await this.submitLogin();
   }
 
   /**
@@ -178,6 +213,24 @@ export class LoginPage {
         );
         return fields.every(field => field.checkValidity());
       });
+  }
+
+  /**
+   * Checks that all personal-detail fields in the current registration step are visible.
+   * @returns Promise<boolean> - true if every requested field is visible
+   */
+  async areRegistrationPersonalFieldsVisible(): Promise<boolean> {
+    const fields = [
+      this.registerForm.getByRole('textbox', { name: 'Primer nombre' }),
+      this.registerForm.getByRole('textbox', { name: 'Apellido' }),
+      this.registerForm.getByRole('textbox', { name: 'Correo electronico' }),
+      this.registerForm.getByRole('textbox', { name: 'Telefono' }),
+      this.registerForm.getByRole('textbox', { name: 'Fecha de nacimiento' }),
+      this.registerForm.getByRole('textbox', { name: 'PIN (4 digitos)' }),
+    ];
+
+    const visibility = await Promise.all(fields.map(field => field.isVisible()));
+    return visibility.every(Boolean);
   }
 
   /**

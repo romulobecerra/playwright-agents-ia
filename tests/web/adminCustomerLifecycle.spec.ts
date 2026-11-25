@@ -50,7 +50,7 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
 
   const signInAsAdmin = async (): Promise<void> => {
     await page.goto(loginUrl);
-    await loginPage.login(adminCredentials.accountNumber, adminCredentials.pin);
+    await loginPage.loginAsAdmin(adminCredentials.accountNumber, adminCredentials.pin);
     adminSignedIn = true;
   };
 
@@ -96,7 +96,6 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
         lastName: generatedUser.last_name,
         email: generatedUser.email,
         phone: generatedUser.phone,
-        dateOfBirth: generatedUser.date_of_birth,
         pin: generatedUser.pin,
       };
       customerEmail = user.email;

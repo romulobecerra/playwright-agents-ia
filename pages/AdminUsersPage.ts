@@ -7,7 +7,6 @@ export type AdminUserFormData = {
   lastName: string;
   email: string;
   phone: string;
-  dateOfBirth: string;
   pin: string;
 };
 
@@ -88,14 +87,13 @@ export class AdminUsersPage {
     await this.createUserForm.locator('#adminLastName').fill(user.lastName);
     await this.createUserForm.locator('#adminEmail').fill(user.email);
     await this.createUserForm.locator('#adminPhone').fill(user.phone);
-    await this.createUserForm.locator('#adminDateOfBirth').fill(user.dateOfBirth);
     await this.createUserForm.locator('#adminPin').fill(user.pin);
     await this.userRoleSelector.selectOption('customer');
 
     const responsePromise = this.page.waitForResponse(response => (
       response.request().method() === 'POST'
       && new URL(response.url()).pathname === Routes.POST_ADMIN_USER
-    ));
+    ), { timeout: 15_000 });
 
     await this.createUserForm.getByRole('button', {
       name: 'Crear usuario',
@@ -104,24 +102,7 @@ export class AdminUsersPage {
 
     const response = await responsePromise;
     if (!response.ok()) {
-      const responseBody = await response.text();
-      const safeResponseBody = [
-        user.firstName,
-        user.lastName,
-        user.email,
-        user.phone,
-        user.dateOfBirth,
-        user.pin,
-      ]
-        .filter(Boolean)
-        .reduce(
-          (body, value) => body.split(value).join('[redacted]'),
-          responseBody,
-        );
-
-      throw new Error(
-        `Admin user creation failed with HTTP ${response.status()}: ${safeResponseBody}`,
-      );
+      throw new Error(`Admin user creation failed with HTTP ${response.status()}.`);
     }
   }
 
