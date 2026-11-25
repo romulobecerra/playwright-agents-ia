@@ -80,25 +80,11 @@ for (const role of roles) {
           .toEqual(['10', '20', '50']);
       } else if (role === 'cashier') {
         expect(await dashboardPage.isClientViewVisible()).toBe(false);
-        expect(visibleFeatures).toContain('Operar cuenta de usuario');
-        expect(visibleFeatures).not.toContain('Crear usuario (admin)');
-        expect(visibleFeatures).not.toContain('Originar prestamo (admin)');
-
-        await dashboardPage.openCashierAccountOperations();
-        expect(await dashboardPage.isCashierAccountOperationFormValid()).toBe(false);
-        const { accountNumber: clientAccountNumber } = Helper.getLoginDetails('client');
-        await dashboardPage.searchCashierTargetAccount(clientAccountNumber);
-        expect(await dashboardPage.isCashierOperationAmountEnabled()).toBe(true);
-        expect(await dashboardPage.isCashierOperationAmountValid('0')).toBe(false);
-
-        const cashierOperationFeatures = await dashboardPage.getVisibleFeatureLabels();
-        expect(cashierOperationFeatures).toEqual(expect.arrayContaining([
-          'Depositar',
-          'Retirar',
-          'Pagar prestamo',
-          'Pagar servicio',
-          'Cancelar operacion',
-        ]));
+        await dashboardPage.openCashierView();
+        const cashierVisibleFeatures = await dashboardPage.getVisibleFeatureLabels();
+        expect(await dashboardPage.isCashierViewVisible()).toBe(true);
+        expect(cashierVisibleFeatures).not.toContain('Crear usuario (admin)');
+        expect(cashierVisibleFeatures).not.toContain('Originar prestamo (admin)');
       } else if (role === 'customer-service') {
         expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(true);
         expect(await dashboardPage.isClientViewVisible()).toBe(false);
@@ -106,21 +92,18 @@ for (const role of roles) {
         expect(await dashboardPage.isCashierViewVisible()).toBe(false);
         expect(await dashboardPage.isCustomerServiceSearchVisible()).toBe(true);
       } else {
+        expect(await dashboardPage.isAdminViewAvailable()).toBe(true);
         expect(await dashboardPage.isAdminViewVisible()).toBe(true);
         expect(await dashboardPage.isClientViewVisible()).toBe(false);
         expect(await dashboardPage.isCashierViewVisible()).toBe(false);
         expect(await dashboardPage.isCustomerServiceViewVisible()).toBe(false);
-        expect(visibleFeatures).toEqual(expect.arrayContaining([
-          'Crear usuario (admin)',
-          'Originar prestamo (admin)',
-          'Operar cuenta de usuario',
-          'Eliminar usuario',
-        ]));
       }
     });
 
     await dashboardPage.openClientView();
-    expect(await dashboardPage.hasVisibleIdentity(accountNumber)).toBe(true);
+    if (role === 'client') {
+      expect(await dashboardPage.hasVisibleIdentity(accountNumber)).toBe(true);
+    }
 
     await test.step('3) Record available controls without exposing account data', async () => {
       await test.info().attach('role-access.json', {

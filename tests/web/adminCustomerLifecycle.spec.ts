@@ -20,6 +20,7 @@ test.use({
   video: 'off',
   trace: 'off',
 });
+test.describe.configure({ mode: 'serial' });
 
 const userMutationAuthorized = (
   process.env.ANGELFIRE_TEST_ENV_ISOLATED === 'true'
@@ -51,6 +52,7 @@ test('Admin customer user lifecycle @master @isolated @admin @web', async ({
   const signInAsAdmin = async (): Promise<void> => {
     await page.goto(loginUrl);
     await loginPage.loginAsAdmin(adminCredentials.accountNumber, adminCredentials.pin);
+    await dashboardPage.openAdminView();
     adminSignedIn = true;
   };
 

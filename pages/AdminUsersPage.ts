@@ -28,13 +28,15 @@ export class AdminUsersPage {
   private readonly usersPageInfo: Locator;
   private readonly nextUsersPageButton: Locator;
   private readonly previousUsersPageButton: Locator;
+  private readonly adminViewButton: Locator;
+  private readonly adminView: Locator;
 
   constructor(page: Page) {
     this.page = page;
 
     // Initialize locators with CSS selectors
     this.createUserButton = page.getByRole('button', {
-      name: 'Crear usuario (admin)',
+      name: 'Crear usuario',
       exact: true,
     });
     this.createUserForm = page.locator('#adminCreateUserForm');
@@ -51,12 +53,28 @@ export class AdminUsersPage {
     this.usersPageInfo = page.locator('#adminUsersPageInfo');
     this.nextUsersPageButton = page.locator('#adminUsersNextPageBtn');
     this.previousUsersPageButton = page.locator('#adminUsersPrevPageBtn');
+    this.adminViewButton = page.getByRole('button', { name: 'Vista admin', exact: true });
+    this.adminView = page.locator('#adminView');
   }
 
   /**
    * Opens the admin user creation form.
    */
+  async openAdminView(): Promise<void> {
+    if (await this.adminViewButton.isVisible()) {
+      await this.adminViewButton.click();
+    }
+    await this.adminView.waitFor({ state: 'visible' });
+    await this.page.waitForFunction(() => {
+      const adminView = document.querySelector('#adminView');
+      const clientView = document.querySelector('#clientView');
+      return Boolean(adminView?.getBoundingClientRect().height)
+        && clientView?.getBoundingClientRect().height === 0;
+    });
+  }
+
   async openCreateUserForm(): Promise<void> {
+    await this.openAdminView();
     if (!(await this.createUserForm.isVisible())) {
       await this.createUserButton.click();
     }
@@ -121,6 +139,7 @@ export class AdminUsersPage {
     if (!response.ok()) {
       throw new Error(`Admin user refresh failed with HTTP ${response.status()}.`);
     }
+    await this.waitForAdminTableSettled();
   }
 
   /**
@@ -150,6 +169,7 @@ export class AdminUsersPage {
     await this.page.waitForFunction(() => (
       document.getElementById('adminUsersPageInfo')?.textContent?.split('/')[0]?.trim() === '1'
     ));
+    await this.waitForAdminTableSettled();
   }
 
   /**
@@ -350,6 +370,17 @@ export class AdminUsersPage {
         ?.trim();
       return currentPage === String(expectedPage);
     }, pageNumber);
+    await this.waitForAdminTableSettled();
+  }
+
+  private async waitForAdminTableSettled(): Promise<void> {
+    await this.usersTable.waitFor({ state: 'visible' });
+    await this.usersPageInfo.waitFor({ state: 'visible' });
+    await this.page.waitForFunction(() => {
+      const pageInfo = document.getElementById('adminUsersPageInfo')?.textContent;
+      const table = document.querySelector('section.panel.table-panel table');
+      return Boolean(pageInfo?.includes('/')) && Boolean(table?.querySelector('tbody'));
+    });
   }
 
   private async getUsersPageInfo(): Promise<{ currentPage: number; totalPages: number }> {

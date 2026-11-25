@@ -20,6 +20,8 @@ export class DashboardPage {
   private readonly pendingPageSize: Locator;
   private readonly transactionPageSize: Locator;
   private readonly clientViewButton: Locator;
+  private readonly cashierViewButton: Locator;
+  private readonly adminViewButton: Locator;
   private readonly cashierOperationsButton: Locator;
   private readonly cashierOperationsForm: Locator;
   private readonly cashierAccountNumberInput: Locator;
@@ -46,6 +48,8 @@ export class DashboardPage {
     this.pendingPageSize = page.locator('#pendingInstallmentsPerPage');
     this.transactionPageSize = page.locator('#txPerPage');
     this.clientViewButton = page.getByRole('button', { name: 'Vista cliente', exact: true });
+    this.cashierViewButton = page.getByRole('button', { name: 'Vista cajero', exact: true });
+    this.adminViewButton = page.getByRole('button', { name: 'Vista admin', exact: true });
     this.cashierOperationsButton = page.getByRole('button', {
       name: 'Operar cuenta de usuario',
       exact: true,
@@ -162,6 +166,13 @@ export class DashboardPage {
    */
   async isAdminViewVisible(): Promise<boolean> {
     return this.adminView.isVisible();
+  }
+
+  /**
+   * Checks whether the authenticated session exposes the Admin view control.
+   */
+  async isAdminViewAvailable(): Promise<boolean> {
+    return this.adminViewButton.isVisible();
   }
 
   /**
@@ -292,9 +303,39 @@ export class DashboardPage {
    */
   async openClientView(): Promise<void> {
     if (!(await this.clientView.isVisible())) {
-      await this.clientViewButton.click();
+      if (await this.clientViewButton.isVisible()) {
+        await this.clientViewButton.click();
+      }
     }
-    await this.clientView.waitFor({ state: 'visible' });
+    if (await this.clientViewButton.isVisible()) {
+      await this.clientView.waitFor({ state: 'visible' });
+    }
+  }
+
+  /**
+   * Switches to the Cashier view and waits for its controls.
+   */
+  async openCashierView(): Promise<void> {
+    if (!(await this.cashierView.isVisible())) {
+      await this.cashierViewButton.click();
+    }
+    await this.cashierView.waitFor({ state: 'visible' });
+  }
+
+  /**
+   * Switches to the Admin view and waits for its controls.
+   */
+  async openAdminView(): Promise<void> {
+    if (await this.adminViewButton.isVisible()) {
+      await this.adminViewButton.click();
+    }
+    await this.adminView.waitFor({ state: 'visible' });
+    await this.page.waitForFunction(() => {
+      const adminView = document.querySelector('#adminView');
+      const clientView = document.querySelector('#clientView');
+      return Boolean(adminView?.getBoundingClientRect().height)
+        && clientView?.getBoundingClientRect().height === 0;
+    });
   }
 
   /**
