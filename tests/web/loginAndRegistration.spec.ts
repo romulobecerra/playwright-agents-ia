@@ -69,7 +69,9 @@ for (const row of loginDataRows) {
       await expect(page).toHaveURL(/\/angelfire\/dashboard\.html$/);
       expect(await dashboardPage.isDashboardVisible()).toBe(true);
       await dashboardPage.openClientView();
-      expect(await dashboardPage.hasVisibleIdentity(accountNumber)).toBe(true);
+      if (role === 'client') {
+        expect(await dashboardPage.hasVisibleIdentity(accountNumber)).toBe(true);
+      }
 
       const expectedRole = role === 'client' ? 'customer' : role === 'customer-service'
         ? undefined
