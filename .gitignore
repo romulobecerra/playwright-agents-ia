@@ -16,6 +16,13 @@ node_modules/
 !.env.example
 .serena/project.local.yml
 
+/docs/
 /docs/RESUMEN-PROYECTO-v1.md
 /docs/Framework-Step-By-Step.md
 /docs/env_setup.bat
+/docs/angelfire-epic-user-stories.md
+/docs/angelfire-historias-usuario-escenarios.md
+/docs/angelfire-historias-usuario-product-owner.md
+
+/rag/
+
