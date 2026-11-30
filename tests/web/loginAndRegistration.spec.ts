@@ -19,7 +19,7 @@ const normalize = (value: string): string => value
 
 test.use({ screenshot: 'off', video: 'off', trace: 'off' });
 
-test('Rejects an empty login form @master @regression @web', async ({
+test('Rejects an empty login form @master @main @e2e @regression @web', async ({
   page,
   loginPage,
 }) => {
@@ -35,7 +35,7 @@ for (const row of loginDataRows) {
     throw new Error('Every login-data row must have a non-empty testName.');
   }
 
-  test(`${testName} @master @regression @datadriven @web`, async ({
+  test(`${testName} @master @main @e2e @regression @datadriven @web`, async ({
     page,
     loginPage,
     dashboardPage,
@@ -117,7 +117,7 @@ for (const row of loginDataRows) {
   });
 }
 
-test('Shows and hides the login PIN without changing it @master @regression @web', async ({
+test('Shows and hides the login PIN without changing it @master @main @e2e @regression @web', async ({
   loginPage,
 }) => {
   const pin = RandomDataUtil.getPin();
@@ -134,7 +134,7 @@ test('Shows and hides the login PIN without changing it @master @regression @web
   expect([visibleValueMatches, hiddenValueMatches]).toEqual([true, true]);
 });
 
-test('Validates the registration wizard without creating an account @master @regression @web', async ({
+test('Validates the registration wizard without creating an account @master @main @e2e @regression @web', async ({
   loginPage,
 }) => {
   await loginPage.openRegistration();
@@ -181,7 +181,7 @@ test('Validates the registration wizard without creating an account @master @reg
   expect(normalize(await loginPage.getSelectedRegistrationStep())).toContain('confirmacion');
 });
 
-test('Displays public account information and working language choices @master @regression @web', async ({
+test('Displays public account information and working language choices @master @main @e2e @regression @web', async ({
   page,
   loginPage,
 }) => {

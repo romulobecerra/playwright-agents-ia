@@ -15,7 +15,7 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 test.describe('Manager Read API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
 
-  test('GET - User list and user detail @master @sanity @api', async ({ request }) => {
+  test('GET - User list and user detail @master @main @sanity @smoke @api', async ({ request }) => {
     const session = await loginAs(request, 'admin', BASE_URL);
     const headers = authorizationHeaders(session.token);
     const usersResponse = await request.get(`${BASE_URL}${Routes.GET_USERS}`, { headers });
@@ -47,7 +47,7 @@ test.describe('Manager Read API Tests', () => {
       && String(userBody.user.id) === String(firstUser.id)).toBe(true);
   });
 
-  test('GET - Manager reports @master @regression @api', async ({ request }) => {
+  test('GET - Manager reports @master @main @regression @api', async ({ request }) => {
     const session = await loginAs(request, 'admin', BASE_URL);
     const headers = authorizationHeaders(session.token);
     const reportRoutes = [
@@ -64,7 +64,7 @@ test.describe('Manager Read API Tests', () => {
     }
   });
 
-  test('GET - Login records and download @master @regression @api', async ({ request }) => {
+  test('GET - Login records and download @master @main @regression @api', async ({ request }) => {
     const session = await loginAs(request, 'admin', BASE_URL);
     const headers = authorizationHeaders(session.token);
     const loginsResponse = await request.get(`${BASE_URL}${Routes.GET_LOGINS}`, { headers });
@@ -81,7 +81,7 @@ test.describe('Manager Read API Tests', () => {
     expect(downloadResponse.headers()['content-disposition']).toContain('attachment');
   });
 
-  test('GET - Operations and download @master @regression @api', async ({ request }) => {
+  test('GET - Operations and download @master @main @regression @api', async ({ request }) => {
     const session = await loginAs(request, 'admin', BASE_URL);
     const headers = authorizationHeaders(session.token);
     const operationsResponse = await request.get(`${BASE_URL}${Routes.GET_OPERATIONS}`, { headers });
@@ -98,7 +98,7 @@ test.describe('Manager Read API Tests', () => {
     expect(downloadResponse.headers()['content-disposition']).toContain('attachment');
   });
 
-  test('GET - Contacts list @master @regression @api', async ({ request }) => {
+  test('GET - Contacts list @master @main @regression @api', async ({ request }) => {
     const session = await loginAs(request, 'admin', BASE_URL);
     const response = await request.get(`${BASE_URL}${Routes.GET_CONTACTS}`, {
       headers: authorizationHeaders(session.token),
@@ -109,7 +109,7 @@ test.describe('Manager Read API Tests', () => {
     expect(isJsonRecord(body) && Array.isArray(body.contacts)).toBe(true);
   });
 
-  test('GET - Account management summary @master @regression @api', async ({ request }) => {
+  test('GET - Account management summary @master @main @regression @api', async ({ request }) => {
     const clientSession = await loginAs(request, 'client', BASE_URL);
     const adminSession = await loginAs(request, 'admin', BASE_URL);
     const summaryRoute = Helper.replaceRouteParams(Routes.GET_ACCOUNT_SUMMARY, {

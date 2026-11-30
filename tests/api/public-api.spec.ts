@@ -9,7 +9,7 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 test.describe('Public API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
 
-  test('GET - Currency rates @master @sanity @api', async ({ request }) => {
+  test('GET - Currency rates @master @main @sanity @smoke @api', async ({ request }) => {
     const response = await request.get(`${BASE_URL}${Routes.GET_CURRENCY_RATES}`);
 
     expect(response.status()).toBe(200);
@@ -26,7 +26,7 @@ test.describe('Public API Tests', () => {
     }));
   });
 
-  test('GET - Services @master @sanity @api', async ({ request }) => {
+  test('GET - Services @master @main @sanity @smoke @api', async ({ request }) => {
     const response = await request.get(`${BASE_URL}${Routes.GET_SERVICES}`);
 
     expect(response.status()).toBe(200);

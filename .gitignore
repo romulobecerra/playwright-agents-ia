@@ -15,6 +15,7 @@ node_modules/
 .env.*
 !.env.example
 .serena/project.local.yml
+.github/workflows/playwright_old.yml
 
 /docs/
 /docs/RESUMEN-PROYECTO-v1.md

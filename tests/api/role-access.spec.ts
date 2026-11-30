@@ -27,7 +27,7 @@ const roleCases: Array<{
 
 test.describe('Role access API Tests', () => {
   for (const roleCase of roleCases) {
-    test(`POST_LOGIN and GET_USERS - ${roleCase.role} access @master @regression @api`, async ({
+    test(`POST_LOGIN and GET_USERS - ${roleCase.role} access @master @main @regression @api`, async ({
       request,
     }) => {
       const session = await loginAs(request, roleCase.role, BASE_URL);

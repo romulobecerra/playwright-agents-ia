@@ -1,7 +1,7 @@
 /**
  * Test Case: Independent role access and protected sign-out
  *
- * Tags: @master @sanity @regression @web
+ * Tags: @master @main @e2e @sanity @smoke @regression @web
  *
  * Steps:
  * 1) Sign in as each configured role and inspect its available functions
@@ -25,7 +25,7 @@ const mutatingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 test.use({ screenshot: 'off', video: 'off', trace: 'off' });
 
 for (const role of roles) {
-  test(`${role} access, sign-out, and protected dashboard @master @sanity @regression @web`, async ({
+  test(`${role} access, sign-out, and protected dashboard @master @main @e2e @sanity @smoke @regression @web`, async ({
     page,
     loginPage,
     dashboardPage,
