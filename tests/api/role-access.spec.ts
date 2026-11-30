@@ -20,7 +20,7 @@ const roleCases: Array<{
   expectedRole: string;
   expectedUsersStatus: number;
 }> = [
-  { role: 'admin', expectedRole: 'admin', expectedUsersStatus: 200 },
+  { role: 'admin', expectedRole: 'super_admin', expectedUsersStatus: 200 },
   { role: 'client', expectedRole: 'customer', expectedUsersStatus: 403 },
   { role: 'cashier', expectedRole: 'cashier', expectedUsersStatus: 403 },
   { role: 'customer-service', expectedRole: 'customer_service', expectedUsersStatus: 403 },

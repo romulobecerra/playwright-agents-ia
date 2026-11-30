@@ -1,6 +1,6 @@
 export const Routes = {
 
-    BASE_URL: 'http://localhost:3001',
+    BASE_URL: 'https://repoapi-75op.onrender.com/',
 
  //Public APIs
 
