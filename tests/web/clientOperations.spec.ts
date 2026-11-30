@@ -1,7 +1,7 @@
 /**
  * Test Case: Client operation forms and non-mutating validation
  *
- * Tags: @master @sanity @regression @web
+ * Tags: @master @main @e2e @sanity @smoke @regression @web
  *
  * Steps:
  * 1) Sign in as Client
@@ -24,7 +24,7 @@ const BELOW_MINIMUM_AMOUNT = '0';
 
 test.use({ screenshot: 'off', video: 'off', trace: 'off' });
 
-test('Client operation forms and non-mutating validation @master @sanity @regression @web', async ({
+test('Client operation forms and non-mutating validation @master @main @e2e @sanity @smoke @regression @web', async ({
   loginPage,
   clientOperationsPage,
 }) => {

@@ -5,7 +5,7 @@ const mutatingMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 test.use({ screenshot: 'off', video: 'off', trace: 'off' });
 
-test('Client contact management availability @master @sanity @regression @web', async ({
+test('Client contact management availability @master @main @e2e @sanity @smoke @regression @web', async ({
   page,
   loginPage,
   dashboardPage,

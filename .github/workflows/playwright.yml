@@ -13,8 +13,10 @@ on:
         description: "Select test suite"
         type: choice
         options:
+          - test:main
           - test:master
           - test:sanity
+          - test:smoke
           - test:regression
           - test:e2e
           - test:api

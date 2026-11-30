@@ -1,7 +1,7 @@
 /**
  * Test Case: Admin creates, verifies, and deletes a customer user
  *
- * Tags: @master @isolated @admin @web
+ * Tags: @master @main @e2e @isolated @admin @web
  *
  * Steps:
  * 1) Sign in as Admin and verify customer creation is available
@@ -27,7 +27,7 @@ const userMutationAuthorized = (
   && process.env.ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED === 'true'
 );
 
-test('Admin customer user lifecycle @master @isolated @admin @web', async ({
+test('Admin customer user lifecycle @master @main @e2e @isolated @admin @web', async ({
   page,
   autoAcceptDialogs,
   adminUsersPage,
