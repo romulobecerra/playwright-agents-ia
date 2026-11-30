@@ -14,6 +14,7 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 test.describe('Client Read API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
+  console.log(BASE_URL);
 
   test('GET - Client account, balance, summary, transactions and loans @isolated @sanity', async ({
     request,

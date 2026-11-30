@@ -14,6 +14,7 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 test.describe('Manager Read API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
+  console.log(BASE_URL);
 
   test('GET - User list and user detail @master @main @sanity @smoke @api', async ({ request }) => {
     const session = await loginAs(request, 'admin', BASE_URL);
