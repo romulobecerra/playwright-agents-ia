@@ -65,8 +65,8 @@ jobs:
       - name: 🎭 Install Playwright Browsers
         run: npx playwright install chromium #--with-deps
 
-      - name: ⚙️ Create .env File
-        run: Copy-Item .env.example .env
+      - name: ⚙️ Create QA .env File
+        run: Copy-Item .env.example .env.qa
 
       - name: 🧪 Run Playwright Tests
         run: |
