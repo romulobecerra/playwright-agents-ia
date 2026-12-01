@@ -1,0 +1,27 @@
+{
+  "displayedRole": "Rol: cashier",
+  "visibleFeatures": [
+    "Actualizar datos",
+    "Cambiar PIN",
+    "Credenciales Basica",
+    "API keys",
+    "Ocultar seccion",
+    "Base URL",
+    "Guardar",
+    "Cerrar sesion",
+    "Idioma",
+    "Vista cajero",
+    "Actualizar archivos",
+    "Subir archivo",
+    "Monto inicial",
+    "Abrir caja",
+    "Dinero físico",
+    "Arquear",
+    "Observaciones",
+    "Cerrar caja",
+    "Actualizar",
+    "CI, nombre, teléfono o correo",
+    "Buscar"
+  ],
+  "contactsSectionVisible": false
+}
