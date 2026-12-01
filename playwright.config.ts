@@ -29,8 +29,9 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['./utils/CustomReporter.ts'],
+    ['html', { outputFolder: 'playwright-report', open: 'never' }],
     ['allure-playwright', { outputFolder: 'allure-results', detail: false }],
-  ],
+    ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
