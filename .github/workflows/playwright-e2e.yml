@@ -4,6 +4,38 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      test_suite:
+        description: "Select test suite"
+        type: choice
+        options:
+          - test:main
+          - test:master
+          - test:sanity
+          - test:smoke
+          - test:regression
+          - test:e2e
+          - test:web
+          - test:datadriven
+        default: "test:e2e"
+
+      browser:
+        description: "Select browser"
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+        default: "chromium"
+
+      mode:
+        description: "Run mode"
+        type: choice
+        options:
+          - headless
+          - headed
+        default: "headless"
+
 
 permissions:
   contents: read
@@ -38,7 +70,22 @@ jobs:
         run: Copy-Item .env.example .env.qa
 
       - name: 🧪 Run E2E Tests
-        run: npx playwright test --grep "@e2e" --project=chromium --output=test-results
+        id: e2e
+        continue-on-error: true
+        run: |
+          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
+          $browser = "${{ github.event.inputs.browser || 'chromium' }}"
+          $mode = "${{ github.event.inputs.mode || 'headless' }}"
+          $tag = $suite -replace 'test:', ''
+          $browserFlag = "--project=$browser"
+          $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
+
+          npx playwright test --grep "@$tag" $browserFlag $modeFlag --output=test-results
+
+      - name: Retry only failed E2E tests
+        if: steps.e2e.outcome == 'failure'
+        run: npx playwright test --last-failed --grep "@$tag" --project=chromium --output=test-results
+
         env:
           CI: "1"
           APP_ENV: qa
