@@ -1,0 +1,31 @@
+{
+  "displayedRole": "Rol: customer_service",
+  "visibleFeatures": [
+    "Actualizar datos",
+    "Cambiar PIN",
+    "Credenciales Basica",
+    "API keys",
+    "Ocultar seccion",
+    "Base URL",
+    "Guardar",
+    "Cerrar sesion",
+    "Idioma",
+    "Vista atención al cliente",
+    "Nombre",
+    "Apellido",
+    "Correo",
+    "Teléfono",
+    "CI / Pasaporte",
+    "Dirección",
+    "PIN inicial",
+    "Registrar cliente",
+    "CI, nombre, teléfono, correo o cuenta",
+    "Buscar cliente",
+    "Actualizar",
+    "ID de usuario",
+    "Asunto",
+    "Descripción",
+    "Crear caso"
+  ],
+  "contactsSectionVisible": false
+}

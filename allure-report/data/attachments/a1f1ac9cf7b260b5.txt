@@ -1,0 +1,1 @@
+✅ Created, authenticated, logged out, and deleted the isolated customer test user.
