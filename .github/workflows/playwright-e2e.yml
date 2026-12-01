@@ -1,0 +1,116 @@
+name: 🎭 Playwright E2E Tests
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      test_suite:
+        description: "Select test suite"
+        type: choice
+        options:
+          - test:main
+          - test:master
+          - test:sanity
+          - test:smoke
+          - test:regression
+          - test:e2e
+          - test:web
+          - test:datadriven
+        default: "test:e2e"
+
+      browser:
+        description: "Select browser"
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+        default: "chromium"
+
+      mode:
+        description: "Run mode"
+        type: choice
+        options:
+          - headless
+          - headed
+        default: "headless"
+
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    timeout-minutes: 60
+    runs-on: windows-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: 🟢 Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 💾 Cache Playwright Browsers
+        uses: actions/cache@v6
+        with:
+          path: ~\AppData\Local\ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: 🎭 Install Chromium
+        run: npx playwright install chromium
+
+      - name: ⚙️ Create QA .env File
+        run: Copy-Item .env.example .env.qa
+
+      - name: 🧪 Run E2E Tests
+        id: e2e
+        continue-on-error: true
+        run: |
+          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
+          $browser = "${{ github.event.inputs.browser || 'chromium' }}"
+          $mode = "${{ github.event.inputs.mode || 'headless' }}"
+          $tag = $suite -replace 'test:', ''
+          $browserFlag = "--project=$browser"
+          $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
+
+          npx playwright test --grep "@$tag" $browserFlag $modeFlag --output=test-results
+
+      - name: Retry only failed E2E tests
+        if: steps.e2e.outcome == 'failure'
+        run: npx playwright test --last-failed --grep "@$tag" --project=chromium --output=test-results
+
+        env:
+          CI: "1"
+          APP_ENV: qa
+          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          ANGELFIRE_ADMIN_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_ADMIN_ACCOUNT_NUMBER }}
+          ANGELFIRE_ADMIN_PIN: ${{ secrets.ANGELFIRE_ADMIN_PIN }}
+          ANGELFIRE_CASHIER_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CASHIER_ACCOUNT_NUMBER }}
+          ANGELFIRE_CASHIER_PIN: ${{ secrets.ANGELFIRE_CASHIER_PIN }}
+          ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER }}
+          ANGELFIRE_CUSTOMER_SERVICE_PIN: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_PIN }}
+          ANGELFIRE_CLIENT_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CLIENT_ACCOUNT_NUMBER }}
+          ANGELFIRE_CLIENT_PIN: ${{ secrets.ANGELFIRE_CLIENT_PIN }}
+          ANGELFIRE_TEST_ENV_ISOLATED: ${{ vars.ANGELFIRE_TEST_ENV_ISOLATED }}
+          ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED: ${{ vars.ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED }}
+
+      - name: 📦 Upload E2E Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-e2e-reports
+          path: |
+            playwright-report/
+            custom-report/
+            allure-results/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 30
