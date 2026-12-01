@@ -96,7 +96,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: reports/
+          path: playwright-report/
           retention-days: 30
 
       - name: 📋 Upload Custom Report
@@ -107,10 +107,13 @@ jobs:
           path: custom-report/
           retention-days: 30
 
-      - name: 📈 Upload Allure Results
+      - name: Generate Allure Report
         if: always()
-        uses: actions/upload-artifact@v4
+        run: |
+          npx allure generate allure-results --clean -o allure-report  
+
+      - name: Upload Pages Artifact
+        if: always()
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: allure-results
-          path: allure-results/
-          retention-days: 30
+          path: allure-report   
