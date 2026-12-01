@@ -4,8 +4,6 @@ name: 🎭 Playwright Tests
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 on:
   # push: 
@@ -138,7 +136,7 @@ jobs:
           path: allure-report
 
   deploy:
-    if: always()
+    if: ${{ needs.test.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     needs: test
     runs-on: windows-latest
 

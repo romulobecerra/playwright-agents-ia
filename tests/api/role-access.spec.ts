@@ -13,7 +13,6 @@ loadEnvironment();
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
-console.log(BASE_URL);
 
 const roleCases: Array<{
   role: ApiRole;
