@@ -41,7 +41,7 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure', // Capture screenshot only on test failure
     video: 'retain-on-failure', // Record video only on test failure
-    headless: false, // Run tests in headless mode
+    headless: process.env.CI === '1', // Use headless mode in CI
     viewport: { width: 1280, height: 720 }, // Set the viewport size for the tests
     ignoreHTTPSErrors: true, // Ignore HTTPS errors during testing
     permissions: ['geolocation'], // Grant geolocation permission for the tests

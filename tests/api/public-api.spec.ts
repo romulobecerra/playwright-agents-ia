@@ -8,7 +8,6 @@ test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 test.describe('Public API Tests', () => {
   const BASE_URL = process.env.API_BASE_URL || Routes.BASE_URL;
-  console.log(BASE_URL);
 
   test('GET - Currency rates @master @main @sanity @smoke @api', async ({ request }) => {
     const response = await request.get(`${BASE_URL}${Routes.GET_CURRENCY_RATES}`);
