@@ -22,7 +22,9 @@ export function loadEnvironment(): string {
   }
 
   process.env.APP_ENV = profile;
-  const result = dotenv.config({ path: filePath });
+  // The selected profile must win over variables injected by Docker Compose
+  // (for example, `.env` being loaded through `env_file`).
+  const result = dotenv.config({ path: filePath, override: true });
   if (result.error) {
     throw result.error;
   }
