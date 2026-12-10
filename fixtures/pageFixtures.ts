@@ -8,8 +8,10 @@ import { loadEnvironment } from '../utils/loadEnvironment';
 
 loadEnvironment();
 
-const APP_URL = process.env.WEB_APP_URL?.trim()
-  || 'http://localhost:3001/angelfire/login.html';
+const configuredAppUrl = process.env.WEB_APP_URL?.trim();
+const APP_URL = configuredAppUrl
+  ? new URL('/angelfire/login.html', configuredAppUrl).toString()
+  : 'http://localhost:3001/angelfire/login.html';
 
 type PageFixtures = {
   adminUsersPage: AdminUsersPage;

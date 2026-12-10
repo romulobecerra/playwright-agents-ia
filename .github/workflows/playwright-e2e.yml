@@ -82,6 +82,22 @@ jobs:
 
           npx playwright test --grep "@$tag" $browserFlag $modeFlag --output=test-results
 
+        env:
+          CI: "1"
+          APP_ENV: qa
+          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://repoapi-1i4a.onrender.com/' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          ANGELFIRE_ADMIN_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_ADMIN_ACCOUNT_NUMBER }}
+          ANGELFIRE_ADMIN_PIN: ${{ secrets.ANGELFIRE_ADMIN_PIN }}
+          ANGELFIRE_CASHIER_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CASHIER_ACCOUNT_NUMBER }}
+          ANGELFIRE_CASHIER_PIN: ${{ secrets.ANGELFIRE_CASHIER_PIN }}
+          ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER }}
+          ANGELFIRE_CUSTOMER_SERVICE_PIN: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_PIN }}
+          ANGELFIRE_CLIENT_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CLIENT_ACCOUNT_NUMBER }}
+          ANGELFIRE_CLIENT_PIN: ${{ secrets.ANGELFIRE_CLIENT_PIN }}
+          ANGELFIRE_TEST_ENV_ISOLATED: ${{ vars.ANGELFIRE_TEST_ENV_ISOLATED }}
+          ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED: ${{ vars.ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED }}
+
       - name: Retry only failed E2E tests
         if: steps.e2e.outcome == 'failure'
         run: npx playwright test --last-failed --grep "@$tag" --project=chromium --output=test-results
@@ -89,7 +105,7 @@ jobs:
         env:
           CI: "1"
           APP_ENV: qa
-          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://repoapi-1i4a.onrender.com/' }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           ANGELFIRE_ADMIN_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_ADMIN_ACCOUNT_NUMBER }}
           ANGELFIRE_ADMIN_PIN: ${{ secrets.ANGELFIRE_ADMIN_PIN }}
