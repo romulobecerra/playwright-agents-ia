@@ -89,7 +89,7 @@ jobs:
         env:
           CI: "1"
           APP_ENV: qa
-          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
+          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://repoapi-1i4a.onrender.com/' }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           ANGELFIRE_ADMIN_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_ADMIN_ACCOUNT_NUMBER }}
           ANGELFIRE_ADMIN_PIN: ${{ secrets.ANGELFIRE_ADMIN_PIN }}

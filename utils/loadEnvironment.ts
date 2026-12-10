@@ -22,9 +22,8 @@ export function loadEnvironment(): string {
   }
 
   process.env.APP_ENV = profile;
-  // The selected profile must win over variables injected by Docker Compose
-  // (for example, `.env` being loaded through `env_file`).
-  const result = dotenv.config({ path: filePath, override: true });
+  // Keep process variables from GitHub Actions or Docker Compose; use the profile for unset values.
+  const result = dotenv.config({ path: filePath });
   if (result.error) {
     throw result.error;
   }
