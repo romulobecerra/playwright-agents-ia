@@ -1,1 +1,0 @@
-✅ Client operations are visible; invalid inputs are rejected without submission.
