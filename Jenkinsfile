@@ -17,13 +17,18 @@ Pipeline Stages:
 pipeline {
   agent any
   tools {
-    git 'Default'
+    git 'Default' 
   }
   options { timestamps() }
   parameters {
+    string(
+      name: 'BRANCH',
+      defaultValue: '',
+      description: 'Required. Enter the branch to test, for example feature/login.'
+    )
     choice(
       name: 'TEST_SUITE',
-      choices: ['test:e2e', 'test:master', 'test:sanity', 'test:regression', 'test:api', 'test:web', 'test:datadriven'],
+      choices: ['test:api', 'test:master', 'test:sanity', 'test:regression', 'test:e2e', 'test:web', 'test:datadriven'],
       description: 'Select the test suite to run'
     )
     choice(
@@ -44,7 +49,17 @@ pipeline {
   stages {
     stage('🔄 Checkout') {
       steps {
-        checkout scm
+        script {
+          def branch = params.BRANCH.trim()
+          if (!branch) {
+            error('BRANCH is required. Enter the branch to test.')
+          }
+          checkout([
+            $class: 'GitSCM',
+            branches: [[name: "*/${branch}"]],
+            userRemoteConfigs: scm.userRemoteConfigs
+          ])
+        }
       }
     }
     stage('📦 Install Dependencies') {
