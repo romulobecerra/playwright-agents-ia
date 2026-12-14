@@ -118,6 +118,10 @@ jobs:
           ANGELFIRE_TEST_ENV_ISOLATED: ${{ vars.ANGELFIRE_TEST_ENV_ISOLATED }}
           ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED: ${{ vars.ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED }}
 
+      - name: 📊 Generate Allure Report
+        if: always()
+        run: npx allure generate allure-results --clean -o allure-report
+
       - name: 📦 Upload E2E Reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -127,6 +131,7 @@ jobs:
             playwright-report/
             custom-report/
             allure-results/
+            allure-report/
             test-results/
           if-no-files-found: ignore
           retention-days: 30
