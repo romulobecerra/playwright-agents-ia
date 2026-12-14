@@ -42,11 +42,5 @@
     "mysql2": "^3.24.6",
     "xlsx": "^0.18.5"
   }
-{
-  "scripts": {
-    "clean-allure": "rimraf allure-results allure-report",
-    "test:allure": "npm run clean-allure && playwright test"
-  }
-}
 
 }
