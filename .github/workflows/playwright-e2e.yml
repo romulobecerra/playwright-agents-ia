@@ -2,7 +2,9 @@ name: 🎭 Playwright WEB Tests
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+
   workflow_dispatch:
     inputs:
       test_suite:
@@ -17,7 +19,7 @@ on:
           - test:e2e
           - test:web
           - test:datadriven
-        default: "test:web"
+        default: test:web
 
       browser:
         description: "Select browser"
@@ -26,7 +28,7 @@ on:
           - chromium
           - firefox
           - webkit
-        default: "chromium"
+        default: chromium
 
       mode:
         description: "Run mode"
@@ -34,23 +36,23 @@ on:
         options:
           - headless
           - headed
-        default: "headless"
-
+        default: headless
 
 permissions:
   contents: read
 
 jobs:
   e2e:
-    timeout-minutes: 60
+    name: Run Playwright Tests
     runs-on: windows-latest
+    timeout-minutes: 60
 
     steps:
       - name: 📥 Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: 🟢 Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: lts/*
 
@@ -58,88 +60,104 @@ jobs:
         run: npm ci
 
       - name: 💾 Cache Playwright Browsers
-        uses: actions/cache@v6
+        uses: actions/cache@v4
         with:
           path: ~\AppData\Local\ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
 
-      - name: 🎭 Install Chromium
-        run: npx playwright install chromium
+      - name: 🎭 Install Playwright Browsers
+        run: npx playwright install
 
       - name: ⚙️ Create QA .env File
         run: Copy-Item .env.example .env.qa
 
-      - name: 🧪 Run E2E Tests
-        id: web
+      - name: 🧪 Run Playwright Tests
+        id: e2e
         continue-on-error: true
+        shell: pwsh
         run: |
           $suite = "${{ github.event.inputs.test_suite || 'test:web' }}"
           $browser = "${{ github.event.inputs.browser || 'chromium' }}"
           $mode = "${{ github.event.inputs.mode || 'headless' }}"
+
           $tag = $suite -replace 'test:', ''
-          $browserFlag = "--project=$browser"
-          $modeFlag = if ($mode -eq 'headed') { '--headed' } else { '' }
 
-          npx playwright test --grep "@$tag" $browserFlag $modeFlag --output=test-results
+          $headedFlag = ""
+
+          if ($mode -eq "headed") {
+            $headedFlag = "--headed"
+          }
+
+          Write-Host "Suite: $suite"
+          Write-Host "Browser: $browser"
+          Write-Host "Mode: $mode"
+
+          npx playwright test `
+            --grep "@$tag" `
+            --project=$browser `
+            $headedFlag `
+            --output=test-results
 
         env:
           CI: "1"
           APP_ENV: qa
-          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://repoapi-1i4a.onrender.com/' }}
+
+          WEB_APP_URL: ${{ vars.WEB_APP_URL }}
           API_BASE_URL: ${{ vars.API_BASE_URL }}
+
           ANGELFIRE_ADMIN_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_ADMIN_ACCOUNT_NUMBER }}
           ANGELFIRE_ADMIN_PIN: ${{ secrets.ANGELFIRE_ADMIN_PIN }}
+
           ANGELFIRE_CASHIER_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CASHIER_ACCOUNT_NUMBER }}
           ANGELFIRE_CASHIER_PIN: ${{ secrets.ANGELFIRE_CASHIER_PIN }}
+
           ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER }}
           ANGELFIRE_CUSTOMER_SERVICE_PIN: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_PIN }}
+
           ANGELFIRE_CLIENT_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CLIENT_ACCOUNT_NUMBER }}
           ANGELFIRE_CLIENT_PIN: ${{ secrets.ANGELFIRE_CLIENT_PIN }}
+
           ANGELFIRE_TEST_ENV_ISOLATED: ${{ vars.ANGELFIRE_TEST_ENV_ISOLATED }}
           ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED: ${{ vars.ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED }}
 
-      - name: Retry only failed E2E tests
+      - name: Retry Failed Tests
         if: steps.e2e.outcome == 'failure'
-        run: npx playwright test --last-failed --grep "@$tag" --project=chromium --output=test-results
-
-        env:
-          CI: "1"
-          APP_ENV: qa
-          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://repoapi-1i4a.onrender.com/' }}
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
-          ANGELFIRE_ADMIN_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_ADMIN_ACCOUNT_NUMBER }}
-          ANGELFIRE_ADMIN_PIN: ${{ secrets.ANGELFIRE_ADMIN_PIN }}
-          ANGELFIRE_CASHIER_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CASHIER_ACCOUNT_NUMBER }}
-          ANGELFIRE_CASHIER_PIN: ${{ secrets.ANGELFIRE_CASHIER_PIN }}
-          ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER }}
-          ANGELFIRE_CUSTOMER_SERVICE_PIN: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_PIN }}
-          ANGELFIRE_CLIENT_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CLIENT_ACCOUNT_NUMBER }}
-          ANGELFIRE_CLIENT_PIN: ${{ secrets.ANGELFIRE_CLIENT_PIN }}
-          ANGELFIRE_TEST_ENV_ISOLATED: ${{ vars.ANGELFIRE_TEST_ENV_ISOLATED }}
-          ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED: ${{ vars.ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED }}
+        run: npx playwright test --last-failed --project=chromium --output=test-results
 
       - name: 📊 Generate Allure Report
         if: always()
-        run: npx allure generate allure-results --clean -o allure-report
+        run: |
+          npx allure generate allure-results --clean -o allure-report
 
-      - name: 📦 Upload E2E Reports
+      - name: 📦 Upload Test Reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: playwright-e2e-reports
           path: |
-            playwright-report/
-            custom-report/
-            allure-results/
-            allure-report/
-            test-results/
+            playwright-report
+            custom-report
+            allure-results
+            allure-report
+            test-results
           if-no-files-found: ignore
           retention-days: 30
 
-      deploy:
-    if: ${{ needs.test.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
-    needs: test
-    runs-on: windows-latest
+      - name: 📤 Upload GitHub Pages Artifact
+        if: always()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+  deploy:
+    name: Deploy Allure Report
+    needs: e2e
+
+    if: >
+      always() &&
+      github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
 
     permissions:
       pages: write
@@ -152,4 +170,4 @@ jobs:
     steps:
       - name: 🚀 Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
