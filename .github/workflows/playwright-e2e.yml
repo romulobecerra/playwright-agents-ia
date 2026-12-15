@@ -1,4 +1,4 @@
-name: 🎭 Playwright E2E Tests
+name: 🎭 Playwright WEB Tests
 
 on:
   push:
@@ -17,7 +17,7 @@ on:
           - test:e2e
           - test:web
           - test:datadriven
-        default: "test:e2e"
+        default: "test:web"
 
       browser:
         description: "Select browser"
@@ -70,10 +70,10 @@ jobs:
         run: Copy-Item .env.example .env.qa
 
       - name: 🧪 Run E2E Tests
-        id: e2e
+        id: web
         continue-on-error: true
         run: |
-          $suite = "${{ github.event.inputs.test_suite || 'test:e2e' }}"
+          $suite = "${{ github.event.inputs.test_suite || 'test:web' }}"
           $browser = "${{ github.event.inputs.browser || 'chromium' }}"
           $mode = "${{ github.event.inputs.mode || 'headless' }}"
           $tag = $suite -replace 'test:', ''
