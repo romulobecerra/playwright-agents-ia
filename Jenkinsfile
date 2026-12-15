@@ -4,10 +4,10 @@
 
 /*
 Pipeline Stages:
-1. Checkout: Checks out the source code from the repository.
-2. Install Dependencies: Installs project dependencies using npm ci.
-3. Install Playwright Browsers & Dependencies: Installs Playwright browsers and loads .env.qa from Jenkins Credentials.
-4. Run Playwright Tests: Executes the selected Playwright test suite with the specified browser and mode (headless or headed).
+1. Checkout: Checks out the selected branch.
+2. Dependencies: Installs project dependencies using npm ci.
+3. Playwright Setup: Installs the browser and loads .env.qa from Jenkins Credentials.
+4. Tests: Runs the selected suite, browser, and mode.
 5. Post Actions: Archives test reports, publishes JUnit and Allure reports, removes .env.qa after each build, and cleans allure-results on success.
 6. Email Notification: Sends an email notification with the build status and links to the reports.
 7. Parameters: Allows users to select the test suite, browser, and mode for the test execution.
@@ -19,12 +19,15 @@ pipeline {
   tools {
     git 'Default' 
   }
-  options { timestamps() }
+  options {
+    timestamps()
+    skipDefaultCheckout()
+  }
   parameters {
     string(
       name: 'BRANCH',
-      defaultValue: '',
-      description: 'Required. Enter the branch to test, for example feature/login.'
+      defaultValue: 'main',
+      description: 'Branch to test. Change this value to run another branch.'
     )
     choice(
       name: 'TEST_SUITE',
@@ -47,13 +50,14 @@ pipeline {
     CI = '1'
   }
   stages {
-    stage('🔄 Checkout') {
+    stage('🔄 Checkout: selected branch') {
       steps {
         script {
           def branch = params.BRANCH.trim()
           if (!branch) {
             error('BRANCH is required. Enter the branch to test.')
           }
+          echo "Checking out branch '${branch}'."
           checkout([
             $class: 'GitSCM',
             branches: [[name: "*/${branch}"]],
@@ -62,13 +66,15 @@ pipeline {
         }
       }
     }
-    stage('📦 Install Dependencies') {
+    stage('📦 Dependencies: npm ci') {
       steps {
-         powershell 'npm ci'
+        echo 'Install project dependencies.'
+        powershell 'npm ci'
       }
     }
-    stage('🤖 Install Playwright Browsers & Dependencies') {
+    stage('🤖 Playwright setup: browser and QA credentials') {
       steps {
+        echo 'Install the Playwright browser and load QA credentials.'
         powershell 'npx playwright install --with-deps'
         withCredentials([file(credentialsId: 'qa-env-file', variable: 'QA_ENV_FILE')]) {
           powershell 'Copy-Item "$env:QA_ENV_FILE" ".env.qa" -Force'
@@ -76,12 +82,13 @@ pipeline {
       }
     }
     
-    stage('▶️ Run Playwright Tests') {
+    stage('▶️ Tests: selected suite and browser') {
       steps {
         script {
           def suite = params.TEST_SUITE
           def browserFlag = "--project=${params.BROWSER}"
           def modeFlag = params.MODE == 'headed' ? '--headed' : ''
+          echo "Run ${suite} on ${params.BROWSER} in ${params.MODE} mode."
           powershell "npm run ${suite} -- ${browserFlag} ${modeFlag}"
         }
       }
