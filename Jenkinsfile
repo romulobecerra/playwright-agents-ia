@@ -6,9 +6,9 @@
 Pipeline Stages:
 1. Checkout: Checks out the source code from the repository.
 2. Install Dependencies: Installs project dependencies using npm ci.
-3. Install Playwright Browsers & Dependencies: Installs Playwright browsers and copies the .env.example file to .env if it doesn't exist.
+3. Install Playwright Browsers & Dependencies: Installs Playwright browsers and loads .env.qa from Jenkins Credentials.
 4. Run Playwright Tests: Executes the selected Playwright test suite with the specified browser and mode (headless or headed).
-5. Post Actions: Archives test reports, publishes JUnit and Allure reports, and cleans up allure-results on success.
+5. Post Actions: Archives test reports, publishes JUnit and Allure reports, removes .env.qa after each build, and cleans allure-results on success.
 6. Email Notification: Sends an email notification with the build status and links to the reports.
 7. Parameters: Allows users to select the test suite, browser, and mode for the test execution.
 
@@ -70,7 +70,9 @@ pipeline {
     stage('🤖 Install Playwright Browsers & Dependencies') {
       steps {
         powershell 'npx playwright install --with-deps'
-        powershell 'Copy-Item .env.example .env -ErrorAction SilentlyContinue'
+        withCredentials([file(credentialsId: 'qa-env-file', variable: 'QA_ENV_FILE')]) {
+          powershell 'Copy-Item "$env:QA_ENV_FILE" ".env.qa" -Force'
+        }
       }
     }
     
@@ -87,6 +89,7 @@ pipeline {
   }
   post {
     always {
+      powershell 'if (Test-Path .env.qa) { Remove-Item .env.qa -Force }'
       archiveArtifacts artifacts: 'reports/**,custom-report/**,allure-results/**', allowEmptyArchive: true
       junit testResults: 'reports/results.xml', allowEmptyResults: true
       allure includeProperties: false, results: [[path: 'allure-results']]
