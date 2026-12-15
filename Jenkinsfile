@@ -191,7 +191,6 @@ pipeline {
          ])
          }
         }
-        }
 
         stage('📧 Send Results Email') {
           script {
