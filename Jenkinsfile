@@ -44,6 +44,11 @@ pipeline {
       choices: ['headless', 'headed'],
       description: 'Run tests in headless or headed mode'
     )
+    string(
+      name: 'EMAIL',
+      defaultValue: '',
+      description: 'Recipient address(es) for build results; separate multiple addresses with commas.'
+    )
   }
   environment {
     NODE_ENV = 'test'
@@ -96,46 +101,76 @@ pipeline {
   }
   post {
     always {
-      powershell 'if (Test-Path .env.qa) { Remove-Item .env.qa -Force }'
-      archiveArtifacts artifacts: 'reports/**,custom-report/**,allure-results/**', allowEmptyArchive: true
-      junit testResults: 'reports/results.xml', allowEmptyResults: true
-      allure includeProperties: false, results: [[path: 'allure-results']]
-      publishHTML([
-        allowMissing: true,
-        alwaysLinkToLastBuild: true,
-        keepAll: true,
-        reportDir: 'reports',
-        reportFiles: 'index.html',
-        reportName: 'Playwright HTML Report'
-      ])
-      publishHTML([
-        allowMissing: true,
-        alwaysLinkToLastBuild: true,
-        keepAll: true,
-        reportDir: 'custom-report',
-        reportFiles: '*.html',
-        reportName: 'Custom Test Report'
-      ])
-      emailext(
-        subject: "Jenkins Build: ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
-        body: """
-            <h2>Playwright Test Execution Report</h2>
-            <p><b>Job:</b> ${env.JOB_NAME}</p>
-            <p><b>Build:</b> #${env.BUILD_NUMBER}</p>
-            <p><b>Status:</b> ${currentBuild.currentResult}</p>
-            <p><b>Test Suite:</b> ${params.TEST_SUITE}</p>
-            <p><b>Browser:</b> ${params.BROWSER}</p>
-            <p>
-              <a href="${env.BUILD_URL}">Open Jenkins Build</a> |
-              <a href="${env.BUILD_URL}Playwright_20HTML_20Report">Open Playwright HTML Report</a> |
-              <a href="${env.BUILD_URL}Custom_20Test_20Report">Open Custom Report</a>
-            </p>
-        """,
-        to: "RECIVER_EMAIL_ADDRESS", //Replace with the recipient's email address
-        from: "SENDER_EMAIL_ADDRESS", //Replace with the sender's email address
-        replyTo: "RECIVER_EMAIL_ADDRESS",  //Replace with the recipient's email address
-        mimeType: "text/html" //Defines the format of the email body. text/html allows HTML formatting (tables, colors, bold text, links, etc.).
-      )
+      script {
+        stage('📊 Generate Reports') {
+          catchError(buildResult: 'FAILURE', message: 'Report generation failed; inspect the report steps.') {
+            echo 'Archive test output and publish JUnit, Allure, and HTML reports.'
+            powershell 'if (Test-Path .env.qa) { Remove-Item .env.qa -Force }'
+            archiveArtifacts artifacts: 'reports/**,custom-report/**,allure-results/**', allowEmptyArchive: true
+            junit testResults: 'reports/results.xml', allowEmptyResults: true
+            allure includeProperties: false, results: [[path: 'allure-results']]
+            publishHTML([
+              allowMissing: true,
+              alwaysLinkToLastBuild: true,
+              keepAll: true,
+              reportDir: 'reports',
+              reportFiles: 'index.html',
+              reportName: 'Playwright HTML Report'
+            ])
+            publishHTML([
+              allowMissing: true,
+              alwaysLinkToLastBuild: true,
+              keepAll: true,
+              reportDir: 'custom-report',
+              reportFiles: '*.html',
+              reportName: 'Custom Test Report'
+            ])
+          }
+        }
+
+        stage('📧 Send Results Email') {
+          script {
+            def emailValue = params.EMAIL?.trim()
+            def recipients = emailValue
+              ? emailValue.split(/[;,]/).collect { it.trim() }.findAll { it }
+              : []
+            def invalidRecipients = recipients.findAll {
+              !(it ==~ /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/)
+            }
+
+            if (!recipients || invalidRecipients) {
+              currentBuild.result = 'UNSTABLE'
+              echo 'Email notification skipped: EMAIL is empty or contains an invalid address.'
+            } else {
+              def recipientList = recipients.join(',')
+              echo "Sending email notification to ${recipientList}."
+              catchError(buildResult: 'UNSTABLE', message: 'Email notification failed; check Jenkins SMTP configuration.') {
+                emailext(
+                  subject: "Jenkins Build: ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+                  body: """
+Playwright test results
+
+Job: ${env.JOB_NAME}
+Build: #${env.BUILD_NUMBER}
+Status: ${currentBuild.currentResult}
+Branch: ${params.BRANCH}
+Test suite: ${params.TEST_SUITE}
+Browser: ${params.BROWSER}
+Mode: ${params.MODE}
+
+Build and reports: ${env.BUILD_URL}
+Playwright HTML Report: ${env.BUILD_URL}Playwright_20HTML_20Report/
+Custom Test Report: ${env.BUILD_URL}Custom_20Test_20Report/
+""",
+                  to: recipientList,
+                  mimeType: 'text/plain'
+                )
+                echo 'Email notification step completed; confirm final delivery with the SMTP provider.'
+              }
+            }
+          }
+        }
+      }
     }
     success {
       script {
