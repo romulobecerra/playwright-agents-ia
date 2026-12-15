@@ -102,30 +102,95 @@ pipeline {
   post {
     always {
       script {
-        stage('📊 Generate Reports') {
-          catchError(buildResult: 'FAILURE', message: 'Report generation failed; inspect the report steps.') {
-            echo 'Archive test output and publish JUnit, Allure, and HTML reports.'
-            powershell 'if (Test-Path .env.qa) { Remove-Item .env.qa -Force }'
-            archiveArtifacts artifacts: 'reports/**,custom-report/**,allure-results/**', allowEmptyArchive: true
-            junit testResults: 'reports/results.xml', allowEmptyResults: true
-            allure includeProperties: false, results: [[path: 'allure-results']]
-            publishHTML([
-              allowMissing: true,
-              alwaysLinkToLastBuild: true,
-              keepAll: true,
-              reportDir: 'reports',
-              reportFiles: 'index.html',
-              reportName: 'Playwright HTML Report'
-            ])
-            publishHTML([
-              allowMissing: true,
-              alwaysLinkToLastBuild: true,
-              keepAll: true,
-              reportDir: 'custom-report',
-              reportFiles: '*.html',
-              reportName: 'Custom Test Report'
-            ])
-          }
+       stage('📊 Generate Reports') {
+
+    catchError(
+        buildResult: 'FAILURE',
+        message: 'Report generation failed; inspect the report steps.'
+         ) {
+
+        echo 'Archive test output and publish JUnit, Allure, and HTML reports.'
+
+        powershell 'if (Test-Path .env.qa) { Remove-Item .env.qa -Force }'
+
+        // ===== DEBUG REPORT FOLDERS =====
+        powershell '''
+        Write-Host ""
+        Write-Host "===== REPORT FOLDERS ====="
+
+        if(Test-Path "playwright-report"){
+            Write-Host "playwright-report FOUND"
+            Get-ChildItem playwright-report
+        }
+        else{
+            Write-Host "playwright-report NOT FOUND"
+        }
+
+        if(Test-Path "custom-report"){
+            Write-Host "custom-report FOUND"
+            Get-ChildItem custom-report
+        }
+        else{
+            Write-Host "custom-report NOT FOUND"
+        }
+
+        if(Test-Path "allure-results"){
+            Write-Host "allure-results FOUND"
+            Get-ChildItem allure-results | Select-Object -First 5
+        }
+        else{
+            Write-Host "allure-results NOT FOUND"
+        }
+
+        if(Test-Path "test-results"){
+            Write-Host "test-results FOUND"
+            Get-ChildItem test-results
+        }
+        else{
+            Write-Host "test-results NOT FOUND"
+        }
+        '''
+        // ===== END DEBUG =====
+
+        archiveArtifacts(
+            artifacts: '''
+                playwright-report/**,
+                custom-report/**,
+                allure-results/**,
+                test-results/**
+            '''.trim(),
+            allowEmptyArchive: true
+        )
+
+        junit(
+            testResults: 'test-results/results.xml',
+            allowEmptyResults: true
+        )
+
+        allure(
+            includeProperties: false,
+            results: [[path: 'allure-results']]
+        )
+
+        publishHTML([
+            allowMissing: false,
+            alwaysLinkToLastBuild: true,
+            keepAll: true,
+            reportDir: 'playwright-report',
+            reportFiles: 'index.html',
+            reportName: 'Playwright HTML Report'
+        ])
+
+        publishHTML([
+            allowMissing: true,
+            alwaysLinkToLastBuild: true,
+            keepAll: true,
+            reportDir: 'custom-report',
+            reportFiles: '*.html',
+            reportName: 'Custom Test Report'
+         ])
+         }
+        }
         }
 
         stage('📧 Send Results Email') {
