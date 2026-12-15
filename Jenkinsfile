@@ -130,45 +130,122 @@ pipeline {
 
         stage('📧 Send Results Email') {
           script {
-            def emailValue = params.EMAIL?.trim()
-            def recipients = emailValue
-              ? emailValue.split(/[;,]/).collect { it.trim() }.findAll { it }
-              : []
-            def invalidRecipients = recipients.findAll {
-              !(it ==~ /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/)
-            }
+           echo '========== EMAIL DEBUG =========='
+        echo "EMAIL parameter: '${params.EMAIL}'"
+        echo "Build Result: '${currentBuild.currentResult}'"
+        echo "Build URL: '${env.BUILD_URL}'"
 
-            if (!recipients || invalidRecipients) {
-              currentBuild.result = 'UNSTABLE'
-              echo 'Email notification skipped: EMAIL is empty or contains an invalid address.'
-            } else {
-              def recipientList = recipients.join(',')
-              echo "Sending email notification to ${recipientList}."
-              catchError(buildResult: 'UNSTABLE', message: 'Email notification failed; check Jenkins SMTP configuration.') {
-                emailext(
-                  subject: "Jenkins Build: ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
-                  body: """
-Playwright test results
+        def defaultRecipient = 'romulo.becerra.m@gmail.com'
 
-Job: ${env.JOB_NAME}
-Build: #${env.BUILD_NUMBER}
-Status: ${currentBuild.currentResult}
-Branch: ${params.BRANCH}
-Test suite: ${params.TEST_SUITE}
-Browser: ${params.BROWSER}
-Mode: ${params.MODE}
+        def emailValue = params.EMAIL?.trim()
 
-Build and reports: ${env.BUILD_URL}
-Playwright HTML Report: ${env.BUILD_URL}Playwright_20HTML_20Report/
-Custom Test Report: ${env.BUILD_URL}Custom_20Test_20Report/
-""",
-                  to: recipientList,
-                  mimeType: 'text/plain'
-                )
-                echo 'Email notification step completed; confirm final delivery with the SMTP provider.'
-              }
-            }
-          }
+        def recipients = emailValue
+            ? emailValue.split(/[;,]/)
+                .collect { it.trim() }
+                .findAll { it }
+            : []
+
+        def invalidRecipients = recipients.findAll {
+            !(it ==~ /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/)
+        }
+
+        if (invalidRecipients) {
+            echo "Invalid email addresses detected: ${invalidRecipients}"
+        }
+
+        def recipientList = recipients && !invalidRecipients
+            ? recipients.join(',')
+            : defaultRecipient
+
+        echo "Final recipient list: ${recipientList}"
+
+        def buildStatus = currentBuild.currentResult ?: 'UNKNOWN'
+
+        def htmlBody = """
+        <html>
+        <body style="font-family: Arial, Helvetica, sans-serif;">
+            <h2>Playwright Test Execution</h2>
+
+            <table border="1" cellpadding="6" cellspacing="0">
+                <tr>
+                    <td><b>Job</b></td>
+                    <td>${env.JOB_NAME}</td>
+                </tr>
+                <tr>
+                    <td><b>Build</b></td>
+                    <td>#${env.BUILD_NUMBER}</td>
+                </tr>
+                <tr>
+                    <td><b>Status</b></td>
+                    <td>${buildStatus}</td>
+                </tr>
+                <tr>
+                    <td><b>Branch</b></td>
+                    <td>${params.BRANCH}</td>
+                </tr>
+                <tr>
+                    <td><b>Suite</b></td>
+                    <td>${params.TEST_SUITE}</td>
+                </tr>
+                <tr>
+                    <td><b>Browser</b></td>
+                    <td>${params.BROWSER}</td>
+                </tr>
+                <tr>
+                    <td><b>Mode</b></td>
+                    <td>${params.MODE}</td>
+                </tr>
+            </table>
+
+            <br>
+
+            <p>
+                <a href="${env.BUILD_URL}">
+                    Open Jenkins Build
+                </a>
+            </p>
+
+            <p>
+                <a href="${env.BUILD_URL}Playwright_20HTML_20Report/">
+                    Playwright HTML Report
+                </a>
+            </p>
+
+            <p>
+                <a href="${env.BUILD_URL}Custom_20Test_20Report/">
+                    Custom Test Report
+                </a>
+            </p>
+
+            <hr>
+
+            <small>
+                Generated automatically by Jenkins.
+            </small>
+        </body>
+        </html>
+        """
+
+        catchError(
+            buildResult: 'UNSTABLE',
+            message: 'Email notification failed'
+        ) {
+
+            emailext(
+                to: recipientList,
+                mimeType: 'text/html',
+                attachLog: true,
+                compressLog: true,
+                subject: "[${buildStatus}] ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                body: htmlBody
+            )
+
+            echo 'Email notification command executed.'
+        }
+
+        echo '========== EMAIL DEBUG END =========='
+         }
+
         }
       }
     }
