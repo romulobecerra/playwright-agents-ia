@@ -152,14 +152,10 @@ pipeline {
         '''
         // ===== END DEBUG =====
 
-        archiveArtifacts(
-            artifacts: '''
-                playwright-report/**,
-                custom-report/**,
-                allure-results/**,
-                test-results/**
-            '''.trim(),
-            allowEmptyArchive: true
+       archiveArtifacts(
+        artifacts: 'playwright-report/**,custom-report/**,allure-results/**,test-results/**',
+        fingerprint: true,
+        allowEmptyArchive: true
         )
 
         junit(
@@ -172,14 +168,15 @@ pipeline {
             results: [[path: 'allure-results']]
         )
 
-        publishHTML([
+      /*  publishHTML([
             allowMissing: false,
             alwaysLinkToLastBuild: true,
             keepAll: true,
             reportDir: 'playwright-report',
             reportFiles: 'index.html',
-            reportName: 'Playwright HTML Report'
-        ])
+            reportName: 'Playwright HTML Report',
+            
+        ]) */
 
         publishHTML([
             allowMissing: true,
