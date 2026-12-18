@@ -1,0 +1,128 @@
+# Ejecuta Playwright dentro de Docker en GitHub Actions.
+# Para probar manualmente: Actions -> Playwright Docker Tests -> Run workflow.
+
+name: 🐳 Playwright Docker Tests
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_suite:
+        description: "Suite to run in Docker"
+        type: choice
+        options:
+          - sanity
+          - regression
+          - web
+          - api
+          - master
+          - e2e
+          - datadriven
+          - all
+        default: "sanity"
+
+      browser:
+        description: "Playwright browser project"
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+        default: "chromium"
+
+jobs:
+  docker-tests:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: ⚙️ Create QA .env File
+        shell: bash
+        env:
+          QA_ENV_FILE: ${{ secrets.QA_ENV_FILE }}
+          APP_ENV: qa
+          WEB_APP_URL: ${{ vars.WEB_APP_URL || 'https://repoapi-1i4a.onrender.com/' }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          ANGELFIRE_ADMIN_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_ADMIN_ACCOUNT_NUMBER }}
+          ANGELFIRE_ADMIN_PIN: ${{ secrets.ANGELFIRE_ADMIN_PIN }}
+          ANGELFIRE_CASHIER_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CASHIER_ACCOUNT_NUMBER }}
+          ANGELFIRE_CASHIER_PIN: ${{ secrets.ANGELFIRE_CASHIER_PIN }}
+          ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER }}
+          ANGELFIRE_CUSTOMER_SERVICE_PIN: ${{ secrets.ANGELFIRE_CUSTOMER_SERVICE_PIN }}
+          ANGELFIRE_CLIENT_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_CLIENT_ACCOUNT_NUMBER }}
+          ANGELFIRE_CLIENT_PIN: ${{ secrets.ANGELFIRE_CLIENT_PIN }}
+          ANGELFIRE_MANAGER_ACCOUNT_NUMBER: ${{ secrets.ANGELFIRE_MANAGER_ACCOUNT_NUMBER }}
+          ANGELFIRE_MANAGER_PIN: ${{ secrets.ANGELFIRE_MANAGER_PIN }}
+          ANGELFIRE_TEST_ENV_ISOLATED: ${{ vars.ANGELFIRE_TEST_ENV_ISOLATED }}
+          ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED: ${{ vars.ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED }}
+        run: |
+          if [ -n "${QA_ENV_FILE:-}" ]; then
+            printf '%s\n' "$QA_ENV_FILE" > .env.qa
+          else
+            {
+              printf 'APP_ENV=%s\n' "${APP_ENV}"
+              printf 'WEB_APP_URL=%s\n' "${WEB_APP_URL}"
+              printf 'API_BASE_URL=%s\n' "${API_BASE_URL}"
+              printf 'ADMIN_USERNAME=%s\n' "${ADMIN_USERNAME}"
+              printf 'ADMIN_PASSWORD=%s\n' "${ADMIN_PASSWORD}"
+              printf 'ANGELFIRE_ADMIN_ACCOUNT_NUMBER=%s\n' "${ANGELFIRE_ADMIN_ACCOUNT_NUMBER}"
+              printf 'ANGELFIRE_ADMIN_PIN=%s\n' "${ANGELFIRE_ADMIN_PIN}"
+              printf 'ANGELFIRE_CASHIER_ACCOUNT_NUMBER=%s\n' "${ANGELFIRE_CASHIER_ACCOUNT_NUMBER}"
+              printf 'ANGELFIRE_CASHIER_PIN=%s\n' "${ANGELFIRE_CASHIER_PIN}"
+              printf 'ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER=%s\n' "${ANGELFIRE_CUSTOMER_SERVICE_ACCOUNT_NUMBER}"
+              printf 'ANGELFIRE_CUSTOMER_SERVICE_PIN=%s\n' "${ANGELFIRE_CUSTOMER_SERVICE_PIN}"
+              printf 'ANGELFIRE_CLIENT_ACCOUNT_NUMBER=%s\n' "${ANGELFIRE_CLIENT_ACCOUNT_NUMBER}"
+              printf 'ANGELFIRE_CLIENT_PIN=%s\n' "${ANGELFIRE_CLIENT_PIN}"
+              printf 'ANGELFIRE_MANAGER_ACCOUNT_NUMBER=%s\n' "${ANGELFIRE_MANAGER_ACCOUNT_NUMBER}"
+              printf 'ANGELFIRE_MANAGER_PIN=%s\n' "${ANGELFIRE_MANAGER_PIN}"
+              printf 'ANGELFIRE_TEST_ENV_ISOLATED=%s\n' "${ANGELFIRE_TEST_ENV_ISOLATED}"
+              printf 'ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED=%s\n' "${ANGELFIRE_TEST_USER_CLEANUP_AUTHORIZED}"
+            } > .env.qa
+          fi
+
+      - name: 🐳 Build Docker Image
+        run: docker compose build
+
+      - name: 🧪 Run Playwright Tests in Docker
+        env:
+          TEST_SUITE: ${{ github.event.inputs.test_suite || 'sanity' }}
+          BROWSER: ${{ github.event.inputs.browser || 'chromium' }}
+        run: |
+          docker compose run --rm playwright-tests "$TEST_SUITE" --project="$BROWSER"
+
+      - name: 🧹 Remove .env.qa
+        if: always()
+        shell: bash
+        run: rm -f .env.qa
+
+      - name: 🟢 Set up Node.js for Allure
+        if: always()
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: 📊 Generate Allure HTML Report
+        if: always()
+        continue-on-error: true
+        run: npx --yes allure-commandline@2.46.2 generate allure-results --clean -o allure-report
+
+      - name: 📦 Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-docker-reports
+          path: |
+            playwright-report/
+            custom-report/
+            allure-results/
+            allure-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 30
